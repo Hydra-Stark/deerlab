@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DeerLab 范例与上手 · 先做实验，再写代码</title>
+<style>
+:root{
+  --bg:#fbf8f1; --bg2:#f6f1e6; --panel:#fffefb; --line:#ece5d6; --line2:#e0d8c7;
+  --ink:#2f2c26; --ink2:#5d5749; --ink3:#98917f;
+  --accent:#b3703f; --accent-soft:#f7ebdd;
+  --green:#5c8a72; --blue:#4a6ec9; --purple:#7b6fe0;
+  --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,"Courier New",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:
+  radial-gradient(900px 520px at 10% -10%, #fff5e2 0%, rgba(255,245,226,0) 58%),
+  radial-gradient(760px 460px at 96% 0%, #eef4ea 0%, rgba(238,244,234,0) 56%), var(--bg);
+  color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px 90px;}
+header.top{position:sticky;top:0;z-index:30;background:rgba(251,248,241,.88);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);}
+.top-in{max-width:1040px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.brand{font-size:16px;font-weight:700;letter-spacing:-.2px;margin-right:auto;}
+.brand em{font-style:normal;color:var(--accent);}
+.top a.link,.top button.link{font-size:12px;color:var(--ink2);text-decoration:none;border:1px solid var(--line2);
+  background:#fffefb;border-radius:20px;padding:5px 12px;transition:.15s;font-family:var(--sans);cursor:pointer;}
+.top a.link:hover,.top button.link:hover{color:var(--accent);border-color:#e0c7ab;background:var(--accent-soft);}
+.top a.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.top a.primary:hover{background:#a5643f;color:#fff;}
+.hero{padding:44px 0 12px;}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:2.2px;color:var(--accent);text-transform:uppercase;}
+h1{font-size:31px;line-height:1.35;letter-spacing:-.6px;margin:10px 0 8px;font-weight:650;}
+h1 em{font-style:normal;color:var(--accent);}
+.lead{font-size:14.5px;color:var(--ink2);max-width:720px;margin:0;}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px 27px;
+  box-shadow:0 1px 2px rgba(120,100,60,.03);margin:16px 0;}
+h2{font-size:19px;margin:0 0 6px;font-weight:650;letter-spacing:-.2px;display:flex;align-items:center;gap:9px;}
+h2 .no{font-family:var(--mono);font-size:11px;color:#fff;background:var(--accent);width:22px;height:22px;
+  border-radius:7px;display:inline-flex;align-items:center;justify-content:center;}
+h3{font-size:14px;margin:16px 0 4px;}
+p{margin:8px 0;color:var(--ink2);overflow-wrap:anywhere;}
+code{font-family:var(--mono);font-size:12.4px;background:#f5efe2;border:1px solid #eae1cf;border-radius:4px;
+  padding:1px 5px;color:#8a5b32;white-space:nowrap;}
+pre{margin:10px 0;background:#fdfbf6;border:1px solid var(--line);border-radius:10px;padding:12px 15px;
+  overflow:auto;max-height:330px;}
+pre code{display:block;background:none;border:none;padding:0;color:#3c372e;font-size:12.6px;line-height:1.8;white-space:pre;}
+.tip{background:#f0f5ef;border:1px solid #dfe9dc;color:#4a6b58;border-radius:9px;padding:10px 13px;font-size:12.6px;margin:10px 0;}
+.warn{background:#fdf3ea;border:1px solid #f2e0cd;color:#8a5b32;border-radius:9px;padding:10px 13px;font-size:12.6px;margin:10px 0;}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:8px;
+  border:1px solid var(--line2);background:#fff;color:var(--ink);font-size:12.5px;cursor:pointer;
+  text-decoration:none;transition:.15s;font-family:var(--sans);}
+.btn:hover{background:var(--bg2);border-color:#d5cbb4;}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn.primary:hover{background:#a5643f;}
+.btn.small{height:26px;padding:0 10px;font-size:11.5px;}
+.task-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px;align-items:start;margin-top:12px;}
+.task-grid > *{min-width:0;}
+code{white-space:normal;overflow-wrap:anywhere;}
+pre code{white-space:pre;}
+.task-step{font-size:13.5px;margin:8px 0;color:var(--ink2);}
+.task-step b{color:var(--ink);}
+.param{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:10px 0;}
+.param label{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:10px;}
+.param input[type=range]{flex:1;accent-color:var(--accent);}
+.param .val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--accent);min-width:34px;text-align:right;}
+.codebox{position:relative;}
+.codebox pre{margin-top:6px;max-height:280px;}
+.quiz{display:flex;flex-direction:column;gap:7px;margin:9px 0;}
+.quiz button{text-align:left;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:8px 11px;
+  font-size:12.5px;cursor:pointer;color:var(--ink);font-family:var(--sans);transition:.15s;}
+.quiz button:hover{background:var(--bg2);}
+.quiz button.ok{border-color:#9ec3a6;background:#f0f7f1;color:#3e6b4a;}
+.quiz button.bad{border-color:#e6b7a8;background:#fdf1ed;color:#9c523b;}
+.feedback{font-size:12.5px;margin-top:5px;min-height:20px;color:var(--ok,#4a6b58);}
+.feedback.bad{color:#9c523b;}
+details.explain{margin-top:8px;border-top:1px dashed var(--line2);padding-top:8px;}
+details.explain summary{cursor:pointer;font-size:12.5px;color:var(--accent);font-weight:600;}
+.prep-band{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  background:linear-gradient(180deg,#fbf4e8,#fdfbf6);border:1px dashed #e2ccae;border-radius:12px;padding:14px 16px;margin:12px 0 6px;}
+.prep-band .prep-k{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;color:var(--accent);text-transform:uppercase;}
+.prep-band h4{margin:3px 0 4px;font-size:15px;font-weight:650;}
+.prep-band p{margin:0;font-size:12.5px;max-width:640px;}
+.prep-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px;}
+.filters button{border:1px solid var(--line2);background:#fffefb;border-radius:20px;padding:4px 12px;font-size:12px;
+  color:var(--ink2);cursor:pointer;font-family:var(--sans);}
+.filters button.on{background:var(--accent-soft);border-color:#e0c7ab;color:var(--accent);font-weight:600;}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:12px;}
+.ex-card{background:#fffdf9;border:1px solid var(--line);border-radius:12px;padding:14px 15px;cursor:pointer;
+  transition:.16s;display:flex;flex-direction:column;gap:6px;}
+.ex-card:hover{transform:translateY(-2px);border-color:#decbb2;box-shadow:0 10px 24px -18px rgba(120,95,50,.45);}
+.ex-card .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.mode-tag{font-size:10px;padding:1px 7px;border-radius:10px;border:1px solid var(--line2);color:var(--ink2);}
+.mode-tag.free{color:var(--accent);border-color:#e4cbb0;background:var(--accent-soft);}
+.mode-tag.image{color:#6b5fd0;border-color:#d9d2f4;background:#f1eefa;}
+.mode-tag.data{color:#4e7a62;border-color:#cfe0d2;background:#eff5f0;}
+.ex-card h4{margin:0;font-size:14px;line-height:1.5;font-weight:650;}
+.ex-card p{margin:0;font-size:12px;line-height:1.65;}
+.ex-card .q{font-size:12px;color:var(--ink2);border-left:2px solid var(--line2);padding-left:8px;}
+.modal-mask{position:fixed;inset:0;background:rgba(45,38,28,.38);z-index:100;display:none;
+  align-items:center;justify-content:center;padding:22px;}
+.modal-mask.show{display:flex;}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:880px;width:100%;
+  max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 60px -30px rgba(60,40,20,.5);}
+.modal-head{padding:18px 22px 12px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;}
+.modal-head h3{margin:0;font-size:18px;line-height:1.45;}
+.modal-head .sub{font-size:12px;color:var(--ink3);margin-top:3px;}
+.modal-head .x{margin-left:auto;border:0;background:transparent;font-size:22px;color:var(--ink3);cursor:pointer;line-height:1;}
+.modal-body{padding:16px 22px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;}
+.doc-sec{background:#fdfbf6;border:1px solid var(--line);border-radius:10px;padding:11px 13px;}
+.doc-sec.full{grid-column:1/-1;}
+.doc-sec .k{font-size:11px;font-family:var(--mono);letter-spacing:.6px;color:var(--ink3);margin-bottom:3px;}
+.doc-sec .v{font-size:13px;color:var(--ink2);line-height:1.78;}
+.doc-sec ul{margin:4px 0 0;padding-left:18px;color:var(--ink2);font-size:12.8px;}
+.doc-sec li{margin:3px 0;}
+.doc-sec pre{margin:0;max-height:260px;}
+.modal-foot{padding:12px 22px 16px;border-top:1px solid var(--line);display:flex;gap:9px;flex-wrap:wrap;align-items:center;}
+.modal-foot .note{font-size:11.5px;color:var(--ink3);margin-right:auto;}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:rgba(47,44,38,.92);
+  color:#fdfbf6;font-size:12px;padding:8px 16px;border-radius:9px;opacity:0;pointer-events:none;transition:.22s;z-index:200;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+footer.end{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3);
+  display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+footer.end a{color:var(--accent);text-decoration:none;}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr);} .task-grid{grid-template-columns:1fr;} .modal-body{grid-template-columns:1fr;}}
+@media(max-width:600px){
+  .wrap{padding:0 14px 70px;} .top-in{padding:10px 14px;} h1{font-size:24px;} .card{padding:18px 16px;}
+  .grid{grid-template-columns:1fr;} .modal-mask{padding:10px;} .modal-body{padding:13px 15px;}
+  .top a.link,.top button.link{font-size:11px;padding:4px 9px;}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">Deer<em>Lab</em> · 范例与上手</div>
+    <a class="link" href="#task">5 分钟实验</a>
+    <a class="link" href="#examples">十四个范例</a>
+    <a class="link" href="使用指南.html" target="_blank" rel="noopener">使用指南</a>
+    <a class="link primary" href="deerlab.html" target="_blank" rel="noopener">打开编程工具 →</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="eyebrow">DeerLab v3.6 · Examples &amp; Onboarding</div>
+    <h1>先动手，<em>再看懂模型</em></h1>
+    <p class="lead">
+      这里只放「范例」和「上手」：一个 5 分钟互动实验、一个不占名额的第 0 步上手预备，加上 14 个带完整说明的模型范例。
+      真正的代码编辑、画布、曲线和输出都在独立的<b>基础编程工具 deerlab.html</b> 里；点任一处的「在 DeerLab 中打开」，就会把代码送进工具并切到对应模式。
+    </p>
+  </section>
+
+  <section class="card" id="task">
+    <h2><span class="no">01</span>5 分钟实验：为什么小种群更容易丢失等位基因？</h2>
+    <div class="task-grid">
+      <div>
+        <div class="task-step"><b>1 · 看现象与问题。</b>等位基因频率在代代相传时会随机波动，这叫<b>遗传漂变</b>。种群越小，波动就越大吗？</div>
+        <div class="task-step"><b>2 · 改动。</b>拖动滑块改小种群大小 N（4–60）；大种群固定为 100，两者都从初始频率 0.5 出发，各演化 60 代。</div>
+        <div class="param">
+          <label>小种群大小 N <input type="range" id="taskRange" min="4" max="60" step="1" value="10"/><span class="val" id="taskN">10</span></label>
+        </div>
+        <div class="task-step"><b>3 · 运行实验。</b>点击下面的按钮，会在数据实验室里载入这段代码并自动运行，你会看到紫色（小种群）和绿色（大种群）两条曲线。</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:9px 0;">
+          <a class="btn primary" id="taskOpen" href="deerlab.html">在 DeerLab 中打开并运行 →</a>
+          <button class="btn" id="taskCopy">复制代码</button>
+        </div>
+        <details class="explain">
+          <summary>看解释：你刚才改动的是哪一行模型？</summary>
+          <p>每一代，种群的 <code>2N</code> 个等位基因都相当于从上一代基因库里随机抽出的样本。样本频率的方差约为 <code>p(1−p)/(2N)</code>：N 越小，方差越大。</p>
+          <p>所以小种群更容易一路漂到 0（丢失）或 1（固定）。这不是自然选择——没有谁更适应，纯粹是有限种群的随机抽样；大种群也会漂变，只是慢得多。单次结果有偶然性，可以回到工具里多点几次「运行」。</p>
+          <p>你实际改动的是这一行：<code id="taskLineCode">设 小种群大小 = 10</code>。它进入每一代的抽样公式：<code>小种群频率 = 二项(2 * 小种群大小, 小种群频率) / (2 * 小种群大小)</code>；N 在分母 <code>2N</code> 里，决定随机性的大小。</p>
+        </details>
+      </div>
+      <div class="codebox">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+          <span style="font-size:11px;font-family:var(--mono);color:var(--ink3);">task.bio · 改动第 4 行</span>
+          <span style="font-size:11px;color:var(--ink3);">N = <b id="taskN2" style="color:var(--accent)">10</b></span>
+        </div>
+        <pre><code id="taskCode"></code></pre>
+        <div class="tip">简单：这段代码只用到 <code>设</code>、<code>重复</code>、<code>二项</code>、<code>四舍五入</code> 和 <code>输出</code>。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="examples">
+    <h2><span class="no">02</span>十四个范例，每个都值得跑一遍</h2>
+    <p>点卡片看完整说明（学习阶段、核心概念、要回答的问题、模型假设、参数、预期现象、理论预测、常见误读、可做参数实验、模型局限、参考来源）；点「在 DeerLab 中打开」把代码送进工具运行。</p>
+    <div class="prep-band">
+      <div>
+        <div class="prep-k">第 0 步 · 上手预备（不占 14 个范例名额）</div>
+        <h4 id="prepTitle">上手预备 · 画布元素：Pro / DNA / RNA</h4>
+        <p>还没用过画布？先用两分钟画一条 DNA、一条 RNA 和几个蛋白质椭圆。它不是模型，只是后面所有图像范例的前置操作。</p>
+      </div>
+      <div class="prep-actions">
+        <button class="btn" id="prepDoc">看说明</button>
+        <button class="btn primary" id="prepOpen">在 DeerLab 中打开 →</button>
+      </div>
+    </div>
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">全部 14 个范例</button>
+      <button data-f="image">图像实验室</button>
+      <button data-f="data">数据实验室</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer class="end">
+    <span>DeerLab v3.6 · 范例与上手（本页不包含运行引擎）</span>
+    <a href="deerlab.html" target="_blank" rel="noopener">基础编程工具 deerlab.html</a>
+    <a href="使用指南.html" target="_blank" rel="noopener">使用指南</a>
+  </footer>
+</div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <h3 id="mTitle"></h3>
+        <div class="sub" id="mSub"></div>
+      </div>
+      <button class="x" id="mClose" title="关闭">×</button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+    <div class="modal-foot">
+      <span class="note">打开后在工具里按「运行」即可；图像实验室 / 数据实验室会自动切换。</span>
+      <button class="btn" id="mCopy">复制代码</button>
+      <button class="btn primary" id="mOpen">在 DeerLab 中打开 →</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"examples":[{"name":"动画 · RNAP 随机延伸与平均速率","mode":"image","vars":[["时间",0],["实际位置",0],["理论位置",0]],"code":"# 每帧延伸量 ~ 几何(p)，均值 1/p，故平均速率 = 1/p bp/帧\n# 紫色 RNAP：单条随机轨迹；橙色点：确定性均值 时间/p —— 两者的差距就是随机性\n\nDNA(500, 300, 640)                 # 模板轴线 y = 300，x ∈ [180, 820]\n设 轴y = 300\n设 起点x = 204                      # RNAP 中心初始位置（模板左端 + 24）\n设 每bp = 5                        # 画布比例：1 bp = 5 像素\n设 p = 0.35                        # 改这里：p 越小，停顿越明显\n设 位置 = 0\n\n设 酶 = Pro(起点x, 轴y, 40, 28, \"RNAP\", \"紫\")\n设 均值点 = Pro(起点x, 轴y - 46, 9, 9, \"均值\", \"橙\")\n\n重复 35 次:\n    设 时间 = 次数 + 1\n    设 位置 = 位置 + 几何(p)\n    设 理论位置 = 时间 / p\n    移动(酶, 限幅(起点x + 位置 * 每bp, 200, 800), 轴y)\n    移动(均值点, 限幅(起点x + 理论位置 * 每bp, 200, 800), 轴y - 46)\n    采样(\"时间\", 时间, \"实际位置\", 位置, \"理论位置\", 理论位置)\n    等待(60)\n    如果 时间 % 7 == 0:\n        输出 \"t =\", 时间, \"  实际\", 位置, \"bp  理论均值\", 四舍五入(理论位置, 1)\n\n输出 \"紫色轨迹按几何分布等待并阶梯式延伸；橙色点按均值速率 1/p 匀速移动\"\n"},{"name":"动画 · 布朗运动、均方位移与检测范围","mode":"image","vars":[["时间",0],["模拟均方",0],["理论均方",0],["探针距离",0]],"code":"# 30 个分子独立做二维高斯随机游走：每一步 x、y 位移 ~ 正态(0, σ)\n# 理论均方位移 <r²> = 2·σ²·t（σ = 步长，t = 步数）\n# 另用 随机游走() 抽一条探针路径，用 距离() / 在范围内() 判断它是否进入检测圈\n\n设 分子数 = 30\n设 步长 = 8\n设 轮数 = 40\n设 目标x = 560\n设 目标y = 300\n设 检测半径 = 60\n设 探针每步 = 12                 # 只控制探针那条随机游走，与分子的 <r²> 无关\n\nPro(目标x, 目标y, 检测半径, 检测半径, \"检测圈\", \"橙\")\n设 探针 = Pro(500, 340, 9, 9, \"探针\", \"紫\")\n设 图形 = 列表()\n设 X = 列表()\n设 Y = 列表()\n设 初X = 列表()\n设 初Y = 列表()\n对于 i 从 范围(分子数):\n    设 x0 = 500 + (i - 15) * 6\n    设 y0 = 340 + (i % 5 - 2) * 9\n    设 图形 = 添加(图形, Pro(x0, y0, 7, 7, \"\", \"蓝\"))\n    设 X = 添加(X, x0)\n    设 Y = 添加(Y, y0)\n    设 初X = 添加(初X, x0)\n    设 初Y = 添加(初Y, y0)\n\n设 路径 = 随机游走(轮数, 探针每步)\n设 已进入 = 0\n设 探针距离 = 距离(500, 340, 目标x, 目标y)\n输出 \"探针出发时离检测圈圆心\", 四舍五入(探针距离, 1), \" 像素，检测半径\", 检测半径\n输出 \"（也可改 检测半径 / 目标位置，做“进入检测范围”的参数实验）\"\n\n重复 轮数 次:\n    设 新X = 列表()\n    设 新Y = 列表()\n    设 模拟均方 = 0\n    对于 i 从 范围(分子数):\n        设 nx = 限幅(取(X, i) + 正态(0, 步长), 12, 988)\n        设 ny = 限幅(取(Y, i) + 正态(0, 步长), 12, 608)\n        位移(取(图形, i), nx - 取(X, i), ny - 取(Y, i))\n        设 新X = 添加(新X, nx)\n        设 新Y = 添加(新Y, ny)\n        设 模拟均方 = 模拟均方 + (((nx - 取(初X, i)) ^ 2 + (ny - 取(初Y, i)) ^ 2) / 分子数)\n    设 X = 新X\n    设 Y = 新Y\n    设 时间 = 次数 + 1\n    设 理论均方 = 2 * 步长 * 步长 * 时间\n    设 相对 = 取(路径, 时间)\n    设 探针x = 限幅(500 + 取(相对, 0), 12, 988)\n    设 探针y = 限幅(340 + 取(相对, 1), 12, 608)\n    移动(探针, 探针x, 探针y)\n    设 探针距离 = 距离(探针x, 探针y, 目标x, 目标y)\n    如果 已进入 == 0 且 在范围内(探针x, 探针y, 目标x, 目标y, 检测半径):\n        设 已进入 = 1\n        输出 \"探针第\", 时间, \"步进入检测范围，此时离圆心\", 四舍五入(探针距离, 1)\n    采样(\"时间\", 时间, \"模拟均方\", 模拟均方, \"理论均方\", 理论均方, \"探针距离\", 探针距离)\n    等待(30)\n    如果 时间 % 10 == 0:\n        输出 \"t =\", 时间, \"  模拟 <r²> =\", 四舍五入(模拟均方, 1), \"  理论 2σ²t =\", 四舍五入(理论均方, 1), \"  探针离圆心\", 四舍五入(探针距离, 1)\n\n如果 已进入 == 1:\n    输出 \"本次游走曾进入检测范围：无偏随机游走仅具到达可能，不保证必然到达\"\n否则:\n    输出 \"本次游走未进入检测范围：无偏随机游走不保证在有限时间内到达目标\"\n输出 \"均方根位移量级 ≈ 平方根(t) × 步长 =\", 四舍五入(平方根(轮数) * 步长, 1), \"（理论 <r²> 的平方根，不是每条轨迹都会恰好走到这么远）\"\n"},{"name":"行为 · 趋利避害与趋化性","mode":"image","vars":[["轮数",0],["趋化到利点",0],["趋化到害点",0],["对照到利点",0]],"code":"# 10 个趋化个体 vs 10 个纯随机个体，从相近位置出发\n# 趋利避害() 把「指向利点」与「背离害点」的方向相加：\n# 以偏向概率沿折中方向走一步，否则随机走 —— 有偏随机游走\n\n设 利x = 830\n设 利y = 420\n设 害x = 420\n设 害y = 150\n设 起点x = 500\n设 起点y = 310\n设 步长 = 12\n设 偏向 = 0.8\n设 个体数 = 10\n\nPro(利x, 利y, 74, 74, \"养分\", \"绿\")\nPro(害x, 害y, 64, 64, \"毒素\", \"红\")\n\n设 趋化组 = 列表()\n设 对照组 = 列表()\n对于 i 从 范围(个体数):\n    设 趋化组 = 添加(趋化组, Pro(起点x + (i - 5) * 8, 起点y - 6 + (i % 2) * 12, 8, 8, \"\", \"紫\"))\n    设 对照组 = 添加(对照组, Pro(起点x + (i - 5) * 8, 起点y + 6 + (i % 2) * 12, 8, 8, \"\", \"蓝\"))\n\n设 轮数 = 0\n重复 70 次:\n    设 轮数 = 次数 + 1\n    设 到利合计 = 0\n    设 到害合计 = 0\n    设 对照利合计 = 0\n    对于 i 从 范围(个体数):\n        设 个体 = 取(趋化组, i)\n        趋利避害(个体, 利x, 利y, 害x, 害y, 步长, 偏向)\n        设 到利合计 = 到利合计 + 距离(个体, 利x, 利y) / 个体数\n        设 到害合计 = 到害合计 + 距离(个体, 害x, 害y) / 个体数\n        设 对照 = 取(对照组, i)\n        随机移动(对照, 步长)\n        设 对照利合计 = 对照利合计 + 距离(对照, 利x, 利y) / 个体数\n    设 趋化到利点 = 到利合计\n    设 趋化到害点 = 到害合计\n    设 对照到利点 = 对照利合计\n    采样(\"轮数\", 轮数, \"趋化到利点\", 趋化到利点, \"趋化到害点\", 趋化到害点, \"对照到利点\", 对照到利点)\n    等待(24)\n    如果 轮数 % 20 == 0:\n        输出 \"第\", 轮数, \"轮  趋化→利点\", 四舍五入(趋化到利点, 1), \"  趋化→害点\", 四舍五入(趋化到害点, 1), \"  随机对照→利点\", 四舍五入(对照到利点, 1)\n\n如果 趋化到利点 < 对照到利点:\n    输出 \"趋化组与利点的平均距离小于随机对照：方向偏置产生了定向漂移\"\n否则:\n    输出 \"本轮随机波动较大，可以多运行几次观察平均趋势\"\n输出 \"趋化组到害点平均距离 =\", 四舍五入(趋化到害点, 1)\n"},{"name":"物理化学 · 扩散限制反应与首次相遇","mode":"image","vars":[["时间",0],["已吸收",0]],"code":"# 扩散限制反应（Smoluchowski）：随机游走到目标表面即被吸收\n# 粒子从半径 r0 出发做二维随机游走（固定步长 σ、方向均匀随机：每维方差 σ²/2 → D = σ²/4）\n# 目标半径 a（靶 28 + 粒子 10 + 吸附距离 2），边界半径 R 处反射；测首次相遇步数（首达时间）\n# 环形区域二维首达时间：<T> = R²/(2D)·ln(r0/a) + (a² − r0²)/(4D)\n\n设 步长 = 6\n设 起始半径 = 70\n设 边界半径 = 140\n设 反应半径 = 40\n设 粒子数 = 40\n设 最大步数 = 700\n设 中心x = 500\n设 中心y = 310\n设 已吸收 = 0\n\n设 靶 = Pro(中心x, 中心y, 28, 28, \"靶\", \"橙\")\n\n设 粒子群 = 批量圆(粒子数, 中心x, 中心y, 10, 10, 1, 1, \"蓝\", \"P\")\n# 先把粒子散到初始圆周上，再设置吸附距离与类型：否则堆在中心的粒子会与靶重叠而被吸附\n对于 粒子 从 粒子群:\n    设 角度 = 随机方向()\n    设元素变量(粒子, \"x\", 中心x + 起始半径 * cos(角度))\n    设元素变量(粒子, \"y\", 中心y + 起始半径 * sin(角度))\n\n设元素变量(靶, \"类型\", \"靶\")\n设元素变量(靶, \"吸附距离\", 2)\n对于 粒子 从 粒子群:\n    设元素变量(粒子, \"类型\", \"粒子\")\n    设元素变量(粒子, \"可互作类型\", \"靶\")\n    设元素变量(粒子, \"吸附距离\", 2)\n    设元素变量(粒子, \"已反应\", 0)\n\n输出 \"粒子数 =\", 粒子数, \"，步长 σ =\", 步长, \"，从 r0 =\", 起始半径, \" 出发；反应半径 a =\", 反应半径, \"（靶 28 + 粒子 10 + 吸附 2）\"\n\n设 时间列表 = 列表()\n设 时间 = 0\n设 未吸收 = 粒子数\n\n重复 最大步数 次:\n    设 时间 = 次数 + 1\n    如果 未吸收 == 0:\n        跳出\n    对于 粒子 从 粒子群:\n        如果 元素变量(粒子, \"已反应\") == 0:\n            随机移动(粒子, 步长)\n            设 dx = 元素变量(粒子, \"x\") - 中心x\n            设 dy = 元素变量(粒子, \"y\") - 中心y\n            设 r = 平方根(dx * dx + dy * dy)\n            如果 r > 边界半径:\n                设 回退 = (2 * 边界半径 - r) / r\n                设元素变量(粒子, \"x\", 中心x + dx * 回退)\n                设元素变量(粒子, \"y\", 中心y + dy * 回退)\n            如果 互作数(粒子) > 0:\n                设 时间列表 = 添加(时间列表, 时间)\n                设元素变量(粒子, \"已反应\", 1)\n                设元素变量(粒子, \"颜色\", \"红\")\n                解除互作(粒子)\n                设元素变量(粒子, \"x\", 30 + 已吸收 * 15)\n                设元素变量(粒子, \"y\", 585)\n                设 已吸收 = 已吸收 + 1\n    等待(10)\n    采样(\"时间\", 时间, \"已吸收\", 已吸收)\n    如果 时间 % 100 == 0:\n        输出 \"第\", 时间, \"步：已吸收\", 已吸收, \"/\", 粒子数\n\n设 数量有效 = 长度(时间列表)\n设 模拟均值 = 平均值(时间列表)\n设 标准误 = 0\n如果 数量有效 > 0:\n    设 标准误 = 标准差(时间列表) / 平方根(数量有效)\n设 D = 步长 * 步长 / 4\n设 理论均值 = 边界半径 * 边界半径 / (2 * D) * ln(起始半径 / 反应半径) + (反应半径 * 反应半径 - 起始半径 * 起始半径) / (4 * D)\n\n输出 \"已吸收\", 数量有效, \"/\", 粒子数, \" 个粒子（红点已移至下方计数区）\"\n如果 数量有效 > 0:\n    输出 \"平均首达步数：模拟\", 四舍五入(模拟均值, 1), \" ± \", 四舍五入(标准误, 1), \"（标准误）；连续近似理论值\", 四舍五入(理论均值, 1)\n否则:\n    输出 \"最大步数内无粒子被吸收，未获得有效首达时间；理论均值\", 四舍五入(理论均值, 1)\n输出 \"扩散系数 D = σ²/4 =\", D, \"；3D Smoluchowski 速率常数 k = 4πDa =\", 四舍五入(4 * π * D * 反应半径, 0), \"（立方像素/步）\"\n输出 \"参数关系：D ∝ 步长²；步长加倍使理论首达时间约降为 1/4，减小起始半径亦可缩短首达时间\"\n输出 \"说明：步长相对反应半径越小，离散游走越接近连续理论；超过最大步数未吸收的粒子不计入均值\"\n"},{"name":"化学动力学 · A + B ⇌ C 的随机碰撞与质量作用","mode":"image","vars":[["时间",0],["复合物浓度",0],["平衡浓度",0.1]],"code":"# A + B ⇌ C：随机碰撞结合（kon）与解离（koff）的竞争事件\n# 用 Gillespie 算法逐事件推进：等待时间 ~ 指数(总速率)，事件由 随机事件() 按速率加权抽取\n# 数量 个 A（蓝）与 数量 个 B（绿）放在同一反应室；游离分子随机微动，吸附只在事件发生时显式触发\n# 池浓度写进自定义变量 \"池浓度\"（游离 = 当前浓度，已结合 = 0），不占内置 浓度 以免自动吸附\n\n设 数量 = 8\n设 体积 = 40\n设 kon = 1.5\n设 koff = 0.15\n设 终止时间 = 60\n设 吸附范围 = 1200\n设 平衡C = (2 * 数量 + koff * 体积 / kon - 平方根((2 * 数量 + koff * 体积 / kon) ^ 2 - 4 * 数量 * 数量)) / 2\n设 平衡浓度 = 平衡C / 体积\n\n# 结合用速率 = kon·[A]·[B]·V = kon·a·b / V；解离用速率 = koff·c\n# ODE 平衡：kon·(N−c)²/V = koff·c  →  这里 N = 8、V = 40、kon = 1.5、koff = 0.15 时 c* = 4\n矩形(180, 130, 720, 330, \"灰\", \"反应室\")\n设 A群 = 批量圆(数量, 290, 240, 13, 4, 64, 70, \"蓝\", \"A\")\n设 B群 = 批量圆(数量, 540, 240, 13, 4, 64, 70, \"绿\", \"B\")\n对于 元素 从 A群:\n    设元素变量(元素, \"类型\", \"A\")\n    设元素变量(元素, \"可互作类型\", \"B\")\n对于 元素 从 B群:\n    设元素变量(元素, \"类型\", \"B\")\n    设元素变量(元素, \"可互作类型\", \"A\")\n\n设 时间 = 0\n设 复合物浓度 = 0\n设 复合数 = 0\n设 累积浓度 = 0\n设 上次时间 = 0\n输出 \"确定性 ODE 平衡：c* =\", 平衡C, \" 个复合物，浓度 [C]* =\", 四舍五入(平衡浓度, 4)\n输出 \"有限分子数体系的随机轨迹在平衡值附近涨落，不会平滑收敛于单一常数\"\n\n重复 220 次:\n    设 复合数 = 0\n    设 空闲A = 列表()\n    设 空闲B = 列表()\n    设 结合A = 列表()\n    对于 元素 从 A群:\n        如果 互作数(元素) > 0:\n            设 复合数 = 复合数 + 1\n            设 结合A = 添加(结合A, 元素)\n        否则:\n            设 空闲A = 添加(空闲A, 元素)\n            随机移动(元素, 3)\n    对于 元素 从 B群:\n        如果 互作数(元素) == 0:\n            设 空闲B = 添加(空闲B, 元素)\n            随机移动(元素, 3)\n    设 a数 = 长度(空闲A)\n    设 b数 = 长度(空闲B)\n    # 游离池浓度写到自定义变量：游离 = 当前浓度，已结合 = 0\n    对于 元素 从 A群:\n        如果 互作数(元素) == 0:\n            设元素变量(元素, \"池浓度\", a数 / 体积)\n        否则:\n            设元素变量(元素, \"池浓度\", 0)\n    对于 元素 从 B群:\n        如果 互作数(元素) == 0:\n            设元素变量(元素, \"池浓度\", b数 / 体积)\n        否则:\n            设元素变量(元素, \"池浓度\", 0)\n    设 结合速率 = 0\n    如果 a数 > 0 且 b数 > 0:\n        设 结合速率 = kon * 元素变量(取(空闲A, 0), \"池浓度\") * 元素变量(取(空闲B, 0), \"池浓度\") * 体积\n    设 解离速率 = koff * 复合数\n    设 总速率 = 结合速率 + 解离速率\n    如果 总速率 <= 0:\n        跳出\n    设 时间 = 时间 + 指数(总速率)\n    如果 时间 > 终止时间:\n        跳出\n    设 累积浓度 = 累积浓度 + (复合数 / 体积) * (时间 - 上次时间)\n    设 上次时间 = 时间\n    设 事件 = 随机事件(列表(\"结合\", \"解离\"), 列表(结合速率, 解离速率))\n    如果 事件 == \"结合\":\n        设 一号 = 取(空闲A, 随机整数(0, a数 - 1))\n        设 二号 = 取(空闲B, 随机整数(0, b数 - 1))\n        # 只在这条事件里临时打开吸附距离，避免游离分子的随机微动触发额外结合\n        设元素变量(一号, \"吸附距离\", 吸附范围)\n        设元素变量(二号, \"吸附距离\", 吸附范围)\n        如果 吸附(一号, 二号) > 0:\n            设 复合数 = 复合数 + 1\n        设元素变量(一号, \"吸附距离\", 0)\n        设元素变量(二号, \"吸附距离\", 0)\n    否则:\n        设 离去 = 取(结合A, 随机整数(0, 长度(结合A) - 1))\n        解除互作(离去)\n        设 复合数 = 复合数 - 1\n    设 复合物浓度 = 复合数 / 体积\n    采样(\"时间\", 时间, \"复合物浓度\", 复合物浓度, \"平衡浓度\", 平衡浓度)\n    如果 (次数 + 1) % 20 == 0:\n        输出 \"t =\", 四舍五入(时间, 2), \"  游离 A\", 数量 - 复合数, \" B\", 数量 - 复合数, \"  复合物\", 复合数, \"  浓度\", 四舍五入(复合物浓度, 4)\n    等待(18)\n\n输出 \"终态 t =\", 四舍五入(上次时间, 1), \"，最后一刻有\", 复合数, \"个复合物；时间加权平均浓度 =\", 四舍五入(累积浓度 / 最大(上次时间, 0.001), 4), \"（ODE 平衡 0.1）\"\n输出 \"ODE 描述无限分子数的平均场极限；当前体系分子数有限，随机涨落显著\"\n输出 \"可多次运行或将「数量」改为 3 / 20 比较：体系规模越小，单条轨迹偏离平衡值的涨落越大\"\n"},{"name":"动力学 · 受体-配体结合与 Hill 方程","mode":"data","vars":[["配体浓度",0],["独立模拟",0],["独立理论",0],["协同模拟",0],["协同理论",0]],"code":"# 受体-配体结合曲线：独立位点 vs 协同结合（Hill 方程）\n# 独立位点（Hill 系数 nH = 1）：每个位点占据概率 θ = c / (Kd + c)\n# 协同结合（Hill n = 3）：整个受体像开关，θ = c^n / (Kd^n + c^n)\n# 每个浓度下用 二项 抽样统计结合分数，再和 Hill 理论曲线比较\n\n设 Kd = 1\n设 位点数 = 4\n设 受体数 = 400\n设 重复次数 = 10\n设 扫描点 = 17\n设 协同n = 3\n\n输出 \"Kd =\", Kd, \"；c = Kd 时两种模型都半饱和；独立位点曲线与 n = 1 的 Hill 曲线重合\"\n\n重复 扫描点 次:\n    设 配体浓度 = 次数 * 0.25\n    设 独立单次 = 配体浓度 / (Kd + 配体浓度)\n    设 协同单次 = 配体浓度 ^ 协同n / (Kd ^ 协同n + 配体浓度 ^ 协同n)\n    设 独立合计 = 0\n    设 协同合计 = 0\n    重复 重复次数 次:\n        设 结合位点 = 二项(位点数 * 受体数, 独立单次)\n        设 独立合计 = 独立合计 + 结合位点 / (位点数 * 受体数)\n        设 结合受体 = 二项(受体数, 协同单次)\n        设 协同合计 = 协同合计 + 结合受体 / 受体数\n    设 独立模拟 = 独立合计 / 重复次数\n    设 协同模拟 = 协同合计 / 重复次数\n    设 独立理论 = 独立单次\n    设 协同理论 = 协同单次\n    采样(\"配体浓度\", 配体浓度, \"独立模拟\", 独立模拟, \"独立理论\", 独立理论, \"协同模拟\", 协同模拟, \"协同理论\", 协同理论)\n    如果 次数 % 2 == 0:\n        输出 \"c =\", 配体浓度, \"  独立模拟\", 四舍五入(独立模拟, 3), \"（理论\", 四舍五入(独立理论, 3), \"）  协同模拟\", 四舍五入(协同模拟, 3), \"（理论\", 四舍五入(协同理论, 3), \"）\"\n\n输出 \"同一受体有\", 位点数, \" 个位点并不自动产生 Hill 系数 > 1：独立结合 nH 仍为 1；需要位点间协同，曲线才会变陡\"\n输出 \"趋势图默认 X 轴就是 配体浓度，可看到严格的 θ–c 曲线；把 协同n 改成 1，两条曲线重合\"\n"},{"name":"动力学 · 随机酶促反应与米氏方程","mode":"data","vars":[["底物",0],["模拟速率",0],["米氏速率",0]],"code":"# 不直接代入米氏公式，而是逐个模拟酶分子的结合、解离和催化\n# E + S ⇌ ES → E + P；小时间步内用二项分布抽样事件数\n\n设 酶总数 = 30\n设 kon = 0.02\n设 koff = 2\n设 kcat = 1\n设 dt = 0.05\n设 Km = (koff + kcat) / kon\n设 Vmax = kcat * 酶总数\n设 实验重复 = 24\n\n定义 下一结合(结合, S):\n    设 释放 = 二项(结合, (koff + kcat) * dt)\n    设 新结合 = 二项(酶总数 - 结合, kon * S * dt)\n    返回 结合 + 新结合 - 释放\n\n重复 16 次:\n    设 底物 = 次数 * 25\n    设 速率合计 = 0\n    重复 实验重复 次:\n        设 结合 = 0\n        重复 45 次:\n            设 结合 = 下一结合(结合, 底物)\n        设 产出 = 0\n        重复 100 次:\n            设 产出 = 产出 + 二项(结合, kcat * dt)\n            设 结合 = 下一结合(结合, 底物)\n        设 速率合计 = 速率合计 + 产出 / (100 * dt)\n    设 模拟速率 = 速率合计 / 实验重复\n    设 理论速率 = Vmax * 底物 / (Km + 底物)\n    采样(\"底物\", 底物, \"模拟速率\", 模拟速率, \"米氏速率\", 理论速率)\n    如果 次数 % 2 == 0:\n        输出 \"S =\", 底物, \"  模拟 v =\", 四舍五入(模拟速率, 2), \"  米氏 v =\", 四舍五入(理论速率, 2)\n\n输出 \"Km =\", Km, \"  Vmax =\", Vmax, \"；离散随机反应在小 dt 下逼近米氏预测\"\n"},{"name":"动力学 · 随机 RNAP 结合与解离","mode":"data","vars":[["时间",0],["模拟结合",0],["理论结合",0],["平衡值",0]],"code":"# 每个启动子都可能结合或释放 RNAP\n# 多条独立轨迹的平均结合量，与确定性动力学相互对照\n\n设 启动子数 = 80\n设 轨迹数 = 60\n设 kon = 0.08\n设 koff = 0.12\n设 状态 = 列表()\n重复 轨迹数 次:\n    设 状态 = 添加(状态, 0)\n设 理论结合 = 0\n设 模拟结合 = 0\n设 平衡值 = 启动子数 * kon / (kon + koff)\n\n重复 50 次:\n    设 时间 = 次数 + 1\n    设 新状态 = 列表()\n    设 模拟结合 = 0\n    对于 结合 从 状态:\n        设 新结合 = 二项(启动子数 - 结合, kon)\n        设 解离 = 二项(结合, koff)\n        设 下一值 = 结合 + 新结合 - 解离\n        设 新状态 = 添加(新状态, 下一值)\n        设 模拟结合 = 模拟结合 + 下一值 / 轨迹数\n    设 状态 = 新状态\n    设 理论结合 = 理论结合 + kon * (启动子数 - 理论结合) - koff * 理论结合\n    采样(\"时间\", 时间, \"模拟结合\", 模拟结合, \"理论结合\", 理论结合, \"平衡值\", 平衡值)\n    如果 时间 % 10 == 0:\n        输出 \"t =\", 时间, \"  模拟 =\", 四舍五入(模拟结合, 2), \"  理论 =\", 四舍五入(理论结合, 2)\n\n设 结合比例 = kon / (kon + koff)\n输出 \"理论平衡 = N × kon / (kon + koff) =\", 平衡值\n输出 \"单条轨迹的涨落尺度 ≈ √(N·θ·(1−θ)) =\", 四舍五入(平方根(启动子数 * 结合比例 * (1 - 结合比例)), 1), \" 个启动子；多条轨迹平均后噪声按 √轨迹数 缩小\"\n"},{"name":"演化 · 随机博弈与进化稳定策略","mode":"data","vars":[["世代",0],["模拟",0.08],["理论",0.08],["ESS",0.4]],"code":"# 每代真的随机配对进行鹰鸽对局，用实际收益估计决定下一代\n# 复制方程 + 少量突变：检验有限种群长期是否围绕 ESS = V / C\n#\n# 为什么模拟不会“精确停在” 0.4？\n# 1) 0.4 是无限种群、无突变、收益无抽样误差时的确定性 ESS；\n# 2) 每代只有 120 个个体，二项抽样会随机漂变；\n# 3) 每代只打 240 场，估计收益本身有噪声；\n# 4) 若不设突变，0（全鸽）和 1（全鹰）是吸收态，漂过去就回不来，\n#    轨迹平均会被拉离 0.4。这里用少量突变让种群保持多态；\n# 5) 收益可能为负（鹰鹰相遇为 -1.5），复制方程要求适应度为正，\n#    所以统一加基准 2 再更新，避免除以负数导致选择方向翻转。\n\n设 V = 2\n设 C = 5\n设 基准 = 2\n设 种群 = 120\n设 轨迹数 = 30\n设 对局数 = 240\n设 突变率 = 0.01\n设 状态 = 列表()\n重复 轨迹数 次:\n    设 状态 = 添加(状态, 四舍五入(种群 * 0.08))\n设 理论鹰比例 = 0.08\n设 ESS预测 = V / C\n\n重复 70 次:\n    设 世代 = 次数 + 1\n    设 新状态 = 列表()\n    设 模拟鹰比例 = 0\n    对于 鹰数 从 状态:\n        设 h = 鹰数 / 种群\n        设 鹰收益 = 0\n        设 鸽收益 = 0\n        设 鹰场次 = 0\n        设 鸽场次 = 0\n        重复 对局数 次:\n            如果 概率(h):\n                设 鹰场次 = 鹰场次 + 1\n                如果 随机() < h:\n                    设 鹰收益 = 鹰收益 + (V - C) / 2\n                否则:\n                    设 鹰收益 = 鹰收益 + V\n            否则:\n                设 鸽场次 = 鸽场次 + 1\n                如果 随机() >= h:\n                    设 鸽收益 = 鸽收益 + V / 2\n        如果 鹰场次 > 0:\n            设 鹰收益 = 鹰收益 / 鹰场次\n        否则:\n            设 鹰收益 = h * (V - C) / 2 + (1 - h) * V\n        如果 鸽场次 > 0:\n            设 鸽收益 = 鸽收益 / 鸽场次\n        否则:\n            设 鸽收益 = (1 - h) * V / 2\n        设 鹰适应度 = 鹰收益 + 基准\n        设 鸽适应度 = 鸽收益 + 基准\n        设 平均适应度 = h * 鹰适应度 + (1 - h) * 鸽适应度\n        设 下一比例 = h\n        如果 平均适应度 > 0:\n            设 下一比例 = h * 鹰适应度 / 平均适应度\n        设 下一鹰数 = 二项(种群, 限幅(下一比例, 0, 1))\n        设 鹰变鸽 = 二项(下一鹰数, 突变率)\n        设 鸽变鹰 = 二项(种群 - 下一鹰数, 突变率)\n        设 下一鹰数 = 下一鹰数 - 鹰变鸽 + 鸽变鹰\n        设 新状态 = 添加(新状态, 下一鹰数)\n        设 模拟鹰比例 = 模拟鹰比例 + 下一鹰数 / 种群 / 轨迹数\n    设 状态 = 新状态\n    # 确定性理论线：按复制方程逐代更新（不是常数）\n    设 理论鹰收益 = 理论鹰比例 * (V - C) / 2 + (1 - 理论鹰比例) * V\n    设 理论鸽收益 = (1 - 理论鹰比例) * V / 2\n    设 理论鹰适应度 = 理论鹰收益 + 基准\n    设 理论鸽适应度 = 理论鸽收益 + 基准\n    设 理论平均 = 理论鹰比例 * 理论鹰适应度 + (1 - 理论鹰比例) * 理论鸽适应度\n    设 理论鹰比例 = 理论鹰比例 * 理论鹰适应度 / 理论平均\n    采样(\"世代\", 世代, \"模拟\", 模拟鹰比例, \"理论\", 理论鹰比例, \"ESS\", ESS预测)\n    如果 世代 % 10 == 0:\n        输出 \"第\", 世代, \"代  模拟 =\", 四舍五入(模拟鹰比例, 3), \"  理论 =\", 四舍五入(理论鹰比例, 3), \"  ESS =\", ESS预测\n\n输出 \"0.4 为无限种群、无突变条件下的 ESS；有限种群因随机漂变围绕该值波动\"\n输出 \"加入少量突变后，30 条轨迹的平均长期在 0.4 附近波动\"\n"},{"name":"演化 · 单支 JC69 与替换饱和","mode":"data","vars":[["时间",0],["观测差异",0],["理论差异",0],["校正距离",0],["真实距离",0]],"code":"# 祖先与单个子代比较：总距离 d = 速率 × 时间\n# 多次命中使表观差异逐渐饱和，JC69 距离尝试恢复真实距离\n# 同时演示：随机序列 / GC含量 / 反向互补 / 替换统计 / 转换数 / 颠换数\n\n设 祖先 = 随机序列(600, \"ACGT\")\n设 互补链 = 反向互补(祖先)\n设 速率 = 0.1\n设 实验重复 = 40\n输出 \"随机祖先 GC 含量 =\", 四舍五入(GC含量(祖先), 3), \"；反向互补后长度 =\", 长度(互补链), \"（双链的另一条链，比较序列前要先统一方向）\"\n\n重复 21 次:\n    设 时间 = 次数 * 2\n    设 合计 = 0\n    设 转换合计 = 0\n    设 颠换合计 = 0\n    重复 实验重复 次:\n        设 子代 = 突变(祖先, 时间, \"JC69\", 速率)\n        设 合计 = 合计 + 差异率(祖先, 子代)\n        设 转换合计 = 转换合计 + 转换数(祖先, 子代)\n        设 颠换合计 = 颠换合计 + 颠换数(祖先, 子代)\n    设 观测差异 = 合计 / 实验重复\n    设 理论差异 = JC69差异(速率 * 时间)\n    设 真实距离 = 速率 * 时间\n    设 校正距离 = 0\n    如果 观测差异 < 0.75:\n        设 校正距离 = JC69距离(观测差异)\n    如果 次数 % 4 == 0:\n        如果 观测差异 < 0.75:\n            输出 \"t =\", 时间, \"  p =\", 四舍五入(观测差异, 3), \"  理论 =\", 四舍五入(理论差异, 3), \"  校正 d =\", 四舍五入(校正距离, 3), \"  真实 d =\", 真实距离\n        否则:\n            输出 \"t =\", 时间, \"  p =\", 四舍五入(观测差异, 3), \"  理论 =\", 四舍五入(理论差异, 3), \"  p ≥ 0.75：JC69 校正距离无定义\"\n    如果 观测差异 < 0.75:\n        采样(\"时间\", 时间, \"观测差异\", 观测差异, \"理论差异\", 理论差异, \"校正距离\", 校正距离, \"真实距离\", 真实距离)\n    否则:\n        采样(\"时间\", 时间, \"观测差异\", 观测差异, \"理论差异\", 理论差异, \"真实距离\", 真实距离)\n    如果 次数 == 20:\n        设 统计 = 替换统计(祖先, 子代)\n        输出 \"  末次子代的 替换统计 = [差异数, p, 转换率, 颠换率] :\", 取(统计, 0), 四舍五入(取(统计, 1), 4), 四舍五入(取(统计, 2), 4), 四舍五入(取(统计, 3), 4)\n        输出 \"  平均 转换数 / 颠换数 =\", 四舍五入(转换合计 / 实验重复, 1), \"/\", 四舍五入(颠换合计 / 实验重复, 1), \"（JC69 里转换 : 颠换 ≈ 1 : 2）\"\n\n输出 \"表观 p 趋向 0.75；距离校正估计的是被隐藏的多重替换\"\n"},{"name":"演化 · 双分支突变与 JC69 校正","mode":"data","vars":[["时间",0],["观测差异",0],["理论差异",0],["饱和线",0.75],["校正距离",0],["真实距离",0]],"code":"# 同一祖先分成左右两支，各自独立发生随机突变\n# 速率 = 每个位点、每单位时间的期望替换数\n# 双支总距离 = 2 × 速率 × 时间，不是单支距离\n# 每 8 个时间点展示一对子代（L、R）与祖先（A）的前 40 位比对：\n#   . 表示该位与祖先相同，^ 表示不同；可直观看到差异怎样随时间积累\n# 同时用 替换统计 得到转换率 P / 颠换率 Q，并用 K80距离 做另一种校正对照\n\n设 位点数 = 800\n设 祖先 = 随机序列(位点数, \"ACGT\")\n# 想输入自己的序列：把上一行换成下面这句\n# 设 祖先 = 输入文本(\"输入等长比对中的一条 DNA：\", \"ACGTACGT\")\n设 位点数 = 长度(祖先)\n设 速率 = 0.08\n设 实验重复 = 50\n设 显示起 = 0             # 从第 1 位开始显示（可改起点看别的区段）\n设 显示长 = 40            # 每次显示 40 位，窄屏不换行；桌面可改 80\n\n设 展示左 = 祖先\n设 展示右 = 祖先\n设 上次展示 = 0\n\n输出 \"每个时间点重复\", 实验重复, \"次；比对片段为第\", 显示起 + 1, \"到\", 显示起 + 显示长, \"位\"\n\n# t 走到约 24.8（双支总距离约 4.0），p 已贴近 0.75 上限\n# 想看饱和后的失控：把 63 改成 100（t 到 40），p 会贴着 0.75 上下越界\n重复 63 次:\n    设 时间 = 次数 * 0.4\n    设 差异合计 = 0\n    设 转换合计 = 0\n    设 颠换合计 = 0\n    重复 实验重复 次:\n        设 左支 = 突变(祖先, 时间, \"JC69\", 速率)\n        设 右支 = 突变(祖先, 时间, \"JC69\", 速率)\n        设 差异合计 = 差异合计 + 差异率(左支, 右支)\n        设 统计单 = 替换统计(左支, 右支)\n        设 转换合计 = 转换合计 + 取(统计单, 2)\n        设 颠换合计 = 颠换合计 + 取(统计单, 3)\n    设 观测差异 = 差异合计 / 实验重复\n    设 转换率均 = 转换合计 / 实验重复\n    设 颠换率均 = 颠换合计 / 实验重复\n    设 观测替换数 = 观测差异 * 位点数\n    设 理论差异 = JC69差异(2 * 速率 * 时间)\n    设 饱和线 = 0.75\n    设 真实距离 = 2 * 速率 * 时间\n    设 校正距离 = 0\n    设 校正有效 = 0\n    如果 观测差异 < 0.75:\n        设 校正距离 = JC69距离(观测差异)\n        设 校正有效 = 1\n    设 K80校正 = 0\n    设 K80有效 = 0\n    如果 1 - 2 * 转换率均 - 颠换率均 > 0 且 1 - 2 * 颠换率均 > 0:\n        设 K80校正 = K80距离(转换率均, 颠换率均)\n        设 K80有效 = 1\n    如果 次数 % 8 == 0:\n        输出 \"t =\", 时间, \"  表观替换 ≈\", 四舍五入(观测替换数, 1), \"  p =\", 四舍五入(观测差异, 4), \"  理论 =\", 四舍五入(理论差异, 4)\n        如果 校正有效 == 1:\n            输出 \"    JC69 校正距离 =\", 四舍五入(校正距离, 3), \"  真实总距离 =\", 四舍五入(真实距离, 3)\n        否则:\n            输出 \"    p ≥ 0.75：样本差异越过上限，JC69 校正距离无定义（∞）\"\n        如果 K80有效 == 1:\n            输出 \"    K80 校正距离 =\", 四舍五入(K80校正, 3), \"  P =\", 四舍五入(转换率均, 4), \" Q =\", 四舍五入(颠换率均, 4), \"（数据按 JC69 生成，κ≈1，K80 与 JC69 接近）\"\n        否则:\n            输出 \"    K80 校正距离 = ∞（P、Q 也接近饱和）\"\n        设 展示步 = 时间 - 上次展示\n        设 展示左 = 突变(展示左, 展示步, \"JC69\", 速率)\n        设 展示右 = 突变(展示右, 展示步, \"JC69\", 速率)\n        设 上次展示 = 时间\n        输出 \"A: \" + 切片(祖先, 显示起, 显示起 + 显示长)\n        输出 \"L: \" + 切片(展示左, 显示起, 显示起 + 显示长)\n        输出 \"   \" + 切片(差异标记(祖先, 展示左), 显示起, 显示起 + 显示长)\n        输出 \"R: \" + 切片(展示右, 显示起, 显示起 + 显示长)\n        输出 \"   \" + 切片(差异标记(祖先, 展示右), 显示起, 显示起 + 显示长)\n        输出 \"   左支与祖先差\", 差异数(祖先, 展示左), \"位 · 右支与祖先差\", 差异数(祖先, 展示右), \"位 · 左右支差\", 差异数(展示左, 展示右), \"位（这对示例持续演化；曲线为\", 实验重复, \"次独立重复的平均）\"\n    如果 校正有效 == 1:\n        采样(\"时间\", 时间, \"观测差异\", 观测差异, \"理论差异\", 理论差异, \"饱和线\", 饱和线, \"校正距离\", 校正距离, \"真实距离\", 真实距离)\n    否则:\n        采样(\"时间\", 时间, \"观测差异\", 观测差异, \"理论差异\", 理论差异, \"饱和线\", 饱和线, \"真实距离\", 真实距离)\n\n输出 \"观测差异被 0.75 封顶；p 越接近 0.75，同样的抽样噪声会把校正距离放大得越厉害\"\n输出 \"进入饱和区（p 接近 0.75）后，抽样波动被显著放大，校正距离剧烈波动或超出定义域\"\n"},{"name":"演化 · 自然选择与随机漂变","mode":"data","vars":[["世代",0],["模拟",0.2],["理论",0.2]],"code":"# 二倍体 Wright–Fisher：先按加性选择（h = 0.5）改变频率，再在 2N 个基因拷贝中随机抽样\n# 160 个平行种群的平均频率，对照无漂变时 选择一代() 的确定性理论\n# 适合度(基因型, s, h)：AA = 1、Aa = 1 + h·s、aa = 1 + s；s 为负表示不利于 a\n\n设 种群 = 25\n设 轨迹数 = 160\n设 选择强度 = 0.04\n设 初始频率 = 0.2\n设 状态 = 列表()\n重复 轨迹数 次:\n    设 状态 = 添加(状态, 初始频率)\n设 理论频率 = 初始频率\n输出 \"相对适合度 AA / Aa / aa =\", 适合度(\"AA\", -选择强度, 0.5), \"/\", 适合度(\"Aa\", -选择强度, 0.5), \"/\", 适合度(\"aa\", -选择强度, 0.5)\n\n重复 60 次:\n    设 世代 = 次数 + 1\n    设 新状态 = 列表()\n    设 模拟频率 = 0\n    对于 p 从 状态:\n        设 选择后 = 选择一代(p, -选择强度, 0.5)\n        设 q = 漂变一代(选择后, 种群)\n        设 新状态 = 添加(新状态, q)\n        设 模拟频率 = 模拟频率 + q / 轨迹数\n    设 状态 = 新状态\n    设 理论频率 = 选择一代(理论频率, -选择强度, 0.5)\n    采样(\"世代\", 世代, \"模拟\", 模拟频率, \"理论\", 理论频率)\n    如果 世代 % 10 == 0:\n        输出 \"第\", 世代, \"代  有限种群均值 =\", 四舍五入(模拟频率, 4), \"  选择理论 =\", 四舍五入(理论频率, 4)\n\n输出 \"有些平行种群会丢失或固定等位基因；漂变让有限种群偏离无限种群公式\"\n输出 \"漂变一代(选择后, 种群) 就是 二项(2×种群, 选择后) / (2×种群)；选择一代() 只做选择，不抽样\"\n"},{"name":"交互 · 随机出生与指数增长","mode":"data","vars":[["时间",0],["模拟均值",10],["理论",10]],"code":"# 每个个体每代出生数服从泊松分布，均值 = r × 当前数量\n# 多条种群轨迹的平均，与 指数增长(N0, r, t) = N0 × (1+r)^t 对照\n\n设 r = 最大(0, 输入数字(\"平均增长率 r（比如 0.2）：\", 0.2))\n设 初始数量 = 最大(1, 向上取整(输入数字(\"初始数量 N0：\", 10)))\n设 轨迹数 = 40\n设 状态 = 列表()\n重复 轨迹数 次:\n    设 状态 = 添加(状态, 初始数量)\n\n输出 \"r =\", r, \"  N0 =\", 初始数量, \"  平行轨迹 =\", 轨迹数\n输出 \"先核对内置公式：指数增长(10, 0.2, 5) =\", 四舍五入(指数增长(10, 0.2, 5), 2)\n\n设 模拟数量 = 初始数量\n设 理论数量 = 初始数量\n重复 20 次:\n    设 时间 = 次数 + 1\n    设 新状态 = 列表()\n    设 模拟数量 = 0\n    对于 数量 从 状态:\n        设 下一数量 = 数量 + 泊松(r * 数量)\n        设 新状态 = 添加(新状态, 下一数量)\n        设 模拟数量 = 模拟数量 + 下一数量 / 轨迹数\n    设 状态 = 新状态\n    设 理论数量 = 指数增长(初始数量, r, 时间)\n    采样(\"时间\", 时间, \"模拟均值\", 模拟数量, \"理论\", 理论数量)\n    如果 时间 % 4 == 0:\n        输出 \"t =\", 时间, \"  模拟均值 =\", 四舍五入(模拟数量, 1), \"  理论 =\", 四舍五入(理论数量, 1)\n\n输出 \"指数公式描述平均增长；单一种群的实际轨迹仍可能明显偏离\"\n"},{"name":"生态 · 种间竞争与 Lotka–Volterra","mode":"data","vars":[["时间",0],["模拟N1",180],["模拟N2",1],["理论N1",180],["理论N2",1],["存活者N2",1]],"code":"# 种间竞争 Lotka–Volterra：逻辑斯谛增长 + 种间竞争项的随机出生/死亡\n# dN1/dt = r1·N1·(1 − (N1 + α12·N2)/K1)，dN2/dt = r2·N2·(1 − (N2 + α21·N1)/K2)\n# 随机版：出生 ~ 泊松(r·N·dt)，死亡 ~ 泊松(r·N·(N + α·竞争种)/K·dt)\n# 确定性理论预测共存（N1*、N2*），小种群的入侵者却可能随机灭绝\n\n设 r1 = 0.5, r2 = 0.45\n设 K1 = 300, K2 = 300\n设 a12 = 0.6, a21 = 0.6\n设 dt = 0.04\n设 代数 = 800\n设 轨迹数 = 40\n设 初始N1 = 180\n设 初始N2 = 1\n\n设 饱和1 = K1 * (1 - a12) / (1 - a12 * a21)\n设 饱和2 = K2 * (1 - a21) / (1 - a12 * a21)\n输出 \"确定性共存平衡：N1* =\", 四舍五入(饱和1, 1), \"  N2* =\", 四舍五入(饱和2, 1), \"（a12·a21 =\", a12 * a21, \" < 1，两物种稳定共存）\"\n输出 \"随机模拟：物种 2 只有\", 初始N2, \" 个个体，\", 轨迹数, \" 条平行轨迹；确定性方程不会灭绝，随机过程会\"\n\n设 状态1 = 列表()\n设 状态2 = 列表()\n重复 轨迹数 次:\n    设 状态1 = 添加(状态1, 初始N1)\n    设 状态2 = 添加(状态2, 初始N2)\n设 理论N1 = 初始N1\n设 理论N2 = 初始N2\n设 单物种 = 初始N1\n设 模拟N1 = 初始N1\n设 模拟N2 = 初始N2\n设 存活者N2 = 初始N2\n设 存活比例 = 1\n\n重复 代数 次:\n    设 时间 = (次数 + 1) * dt\n    设 新1 = 列表()\n    设 新2 = 列表()\n    设 合计1 = 0\n    设 合计2 = 0\n    设 活2 = 0\n    设 存活合计 = 0\n    对于 i 从 范围(轨迹数):\n        设 n1 = 取(状态1, i)\n        设 n2 = 取(状态2, i)\n        设 出生1 = 泊松(r1 * n1 * dt)\n        设 死亡1 = 泊松(r1 * n1 * (n1 + a12 * n2) / K1 * dt)\n        设 出生2 = 泊松(r2 * n2 * dt)\n        设 死亡2 = 泊松(r2 * n2 * (n2 + a21 * n1) / K2 * dt)\n        设 下1 = 最大(0, n1 + 出生1 - 死亡1)\n        设 下2 = 最大(0, n2 + 出生2 - 死亡2)\n        设 新1 = 添加(新1, 下1)\n        设 新2 = 添加(新2, 下2)\n        设 合计1 = 合计1 + 下1 / 轨迹数\n        设 合计2 = 合计2 + 下2 / 轨迹数\n        如果 下2 > 0:\n            设 活2 = 活2 + 1\n            设 存活合计 = 存活合计 + 下2\n    设 状态1 = 新1\n    设 状态2 = 新2\n    设 模拟N1 = 合计1\n    设 模拟N2 = 合计2\n    设 存活比例 = 活2 / 轨迹数\n    如果 活2 > 0:\n        设 存活者N2 = 存活合计 / 活2\n    否则:\n        设 存活者N2 = 0\n    设 理论N1 = 理论N1 + r1 * 理论N1 * (1 - (理论N1 + a12 * 理论N2) / K1) * dt\n    设 理论N2 = 理论N2 + r2 * 理论N2 * (1 - (理论N2 + a21 * 理论N1) / K2) * dt\n    设 单物种 = 逻辑斯谛(单物种, r1, K1, dt)\n    采样(\"时间\", 时间, \"模拟N1\", 模拟N1, \"模拟N2\", 模拟N2, \"理论N1\", 理论N1, \"理论N2\", 理论N2, \"存活者N2\", 存活者N2)\n    如果 次数 % 150 == 0:\n        输出 \"t =\", 四舍五入(时间, 1), \"  模拟均值 N2\", 四舍五入(模拟N2, 1), \"  存活者 N2\", 四舍五入(存活者N2, 1), \"  确定性 N2\", 四舍五入(理论N2, 1), \"  物种2 存活\", 活2, \"/\", 轨迹数\n\n输出 \"末态：全部轨迹均值 N2 =\", 四舍五入(模拟N2, 1), \"（受灭绝轨迹的零值影响偏低）；存活者均值 N2 =\", 四舍五入(存活者N2, 1), \"，确定性 N2 =\", 四舍五入(理论N2, 1), \"；物种2 存活比例 =\", 四舍五入(存活比例, 3)\n输出 \"随机灭绝机制：N2 降为 0 后出生与死亡速率均为 0，无法恢复——这是有限种群特有的吸收态\"\n输出 \"无竞争时物种1 的单物种逻辑斯谛 N1 =\", 四舍五入(单物种, 1), \"（对比共存时的\", 四舍五入(饱和1, 1), \"）\"\n"}],"docs":{"动画 · RNAP 随机延伸与平均速率":{"stage":"入门 · 随机性（约 5 分钟）","concept":"几何分布、等待时间、平均速率","question":"单次延伸的等待时间忽长忽短，为什么长期平均速率会稳定在 1/p 附近？","assumptions":"每一步延伸是独立的伯努利试验，成功概率 p 恒定；等待步数服从几何分布，均值为 1/p；忽略回溯与暂停。","params":"p = 0.35：每步成功延伸的概率（越大越快；1/p = 平均每 bp 所需帧数）；每bp = 5（1 bp = 5 像素）；起点x = 204、轴y = 300（RNAP、均值点与 DNA 模板同一轴线）；重复 35 次；实际位置：累计延伸的 bp；理论位置 = 时间 / p。","expected":"RNAP 沿 DNA 模板（同一 y = 300 轴线）移动，有时停顿、有时连跳；橙色「均值」点按 时间 / p 匀速前进，单条紫色轨迹围绕它上下波动。35 帧后平均走到约 100 bp（约 500 px）。","theory":"几何分布 E[等待] = 1/p；长期平均每 bp 用时 1/p 帧，平均速率 = p bp/帧。","misread":["把 p 当成每帧的固定步长：每帧走多少是 几何(p) 抽样出来的等待，只有平均值才是 1/p。","把橙色均值点当成每条轨迹必经的位置：它只是期望值，单次轨迹会明显偏离。","把停顿当成“酶坏了”：几何等待本来就有长尾，p = 0.35 时偶尔会停很久再跳一大步。"],"experiments":["把 p 从 0.35 改到 0.2（停顿更明显）或 0.8（接近匀速），比较平均速率。","多运行几次，比较不同轨迹的差异。","把 每bp 改成 10：只改画布比例，不改变平均速率。"],"limits":"忽略回溯、暂停、ATP 浓度变化与延伸复合体的真实多步机制。","refs":["几何分布","单分子转录延伸实验（如 Block et al. 2007）"],"models":["binomial"]},"动画 · 布朗运动、均方位移与检测范围":{"stage":"入门 → 进阶（约 10 分钟）","concept":"二维高斯随机游走、均方位移 <r²>、距离与检测范围","question":"单个分子轨迹杂乱，为什么平均 <r²> 随时间线性增长？一条随机游走路径又会不会正好进入目标检测圈？","assumptions":"分子每步 x、y 位移独立服从 正态(0, 步长)，无偏、步间独立、分子间无作用、无边界；探针用固定步长的无偏随机游走，画布边界只做限幅不反射。","params":"分子数 = 30（起点在 (500, 340) 附近按 6 px / 9 px 错开，避免叠成一团）；步长 = 8（每维位移标准差 σ）；轮数 = 40；模拟均方 = 30 个分子各自 r² 的平均；理论均方 = 2σ²t；探针每步 = 12（只控制紫色探针的随机游走，与分子 MSD 无关）；目标 (560, 300)、检测半径 60；分子坐标用 限幅 限制在 [12, 988] × [12, 608] 内。","expected":"30 个蓝色分子从错开的起点出发，平均 <r²> 紧贴 2σ²t 直线上升；紫色探针按 随机游走 路径跳跃，有的运行会进入橙色检测圈并报告步数，有的不会。","theory":"二维独立随机游走：<r²> = 2σ²t；均方根位移量级 ≈ √t·σ。无偏游走不保证到达某个具体目标，命中与否是随机的。","misread":["以为每个分子都应走理论直线——理论只描述大量分子的平均。","以为没有进入检测圈就是程序错了：无偏随机游走本来就不保证命中；(探针按 随机游走 的固定步长版本，每维方差 σ²/2)","以为“均方根位移”就是每条轨迹都会到达的距离：那只是 RMS 量级。"],"experiments":["把 分子数 改成 5 或 100，看平均线噪声大小。","把 步长 改成 4，验证理论均方减为 1/4。","把 检测半径 改成 90 或 30，多运行几次，比较探针命中概率。","把 目标x / 目标y 移动，观察检测圈位置如何改变命中率。"],"limits":"无流体力学相互作用、无边界反射（分子越界只被限幅）、无主动运输或趋化。","refs":["Einstein (1905) 布朗运动","Fick 扩散定律","Pearson (1905) 随机游走问题"],"models":["walk","diffusion","normal"]},"行为 · 趋利避害与趋化性":{"stage":"进阶（约 8 分钟）","concept":"有偏随机游走、趋化性、随机对照","question":"只给每一步加一点方向偏好，群体能否明显更靠近养分、远离毒素？","assumptions":"每个个体以 偏向 的概率沿“指向利点 + 背离害点”的合成方向走，否则完全随机走；个体独立，无流体作用与受体适应。","params":"利点 (830, 420)、害点 (420, 150)；起点 (500, 310)，10 个个体按 8 px 横向、12 px 纵向错开；步长 = 12；偏向 = 0.8：沿偏好方向走的概率；轮数 = 70（≤80，减少对照组贴边）。","expected":"趋化组（紫）逐渐聚集到绿色养分附近、远离红色毒素；随机对照组（蓝）始终在附近游荡。","theory":"无偏游走平均位移为 0；有偏游走产生朝向利点的净漂移，群体平均距离随时间下降。","misread":["以为每次都会靠近：即使偏向 0.8，也有 0.2 的概率随机走一步。","一次运行波动很大，不能凭单次结果下结论。"],"experiments":["把 偏向 改成 0.5（接近纯随机），多运行几次比较。","把 个体数 改成 30，看平均距离曲线是否更平滑。","移动害点位置，观察轨迹如何绕开。"],"limits":"二维简化模型，没有受体饱和、适应、细胞形态与流体动力学。","refs":["趋化性（chemotaxis）","有偏随机游走"],"models":["walk"]},"物理化学 · 扩散限制反应与首次相遇":{"stage":"进阶 / 大学（约 12 分钟）","concept":"首次相遇时间、环形区域首达时间、Smoluchowski 扩散限制速率","question":"分子随机扩散要多久才能撞上目标？这个平均首达时间怎样随扩散系数和几何尺寸变化，与 Smoluchowski 的 k = 4πDR 有什么关系？","assumptions":"粒子从半径 r0 的圆周均匀出发，每步做固定步长 σ、方向均匀的二维随机游走（每维方差 σ²/2，D = σ²/4）；r = R 处镜面反射回域内；一旦表面间隙 ≤ 吸附距离 2 即被目标吸收（靶半径 28 + 粒子 10 + 2 → 有效反应半径 a = 40）；粒子彼此不互作。","params":"步长 σ = 6；起始半径 r0 = 70；边界半径 R = 140；反应半径 a = 40；粒子数 = 40；最大步数 = 700。D = σ²/4 = 9。","expected":"40 个蓝粒子从 r0 = 70 的圆周出发（不再挤成一团），在靶周围游走，碰到靶面变红并移到下方计分区；平均首达步数约 518（模拟均值 ± 标准误通常覆盖理论值）。","theory":"环形区域二维首达时间 <T> = R²/(2D)·ln(r0/a) + (a² − r0²)/(4D)；这里 D = 9、a = 40、r0 = 70、R = 140 得 <T> ≈ 518 步。三维扩散限制结合速率常数 k = 4πDa。","misread":["把固定步长随机游走的 D 当成 σ²/2：每维方差是 σ²/2，二维 D = 每维方差/2 = σ²/4。","以为一定在最大步数内全部命中：首次相遇时间分布有长尾，超过上限的粒子不计入均值（已吸收/粒子数 会小于 1）。","步长相对靶半径越大，离散游走越偏离连续理论（会偏长）；σ = 6 相对 a = 40 已不算很小，若改到 20 以上偏差会很明显。"],"experiments":["把 步长 改成 12：D 变为 4 倍，理论首达时间约缩为 1/4。","把 起始半径 改成 50 或 100，观察理论均值与模拟均值的变化。","把 边界半径 改成 200：域变大，绕回来的时间变长（∝ R² ln(r0/a)）。","比较 模拟均值 ± 标准误 与 连续近似理论，思考有限粒子数的抽样误差。"],"limits":"二维画布与三维真实溶液不同；步长离散化会带来约 5–10% 的正偏差；没有粒子间相互作用、流体动力学或目标饱和。","refs":["Smoluchowski (1917) 扩散控制反应","Redner, A Guide to First-Passage Processes"],"models":["diffusion","adsorb"]},"化学动力学 · A + B ⇌ C 的随机碰撞与质量作用":{"stage":"进阶 / 大学（约 12 分钟）","concept":"可逆二分子反应、Gillespie 算法、质量作用定律、小体系随机涨落","question":"确定性 ODE 预测平衡时有 4 个复合物（[C]* = 0.1）；只有 8 个 A 和 8 个 B 的小体系，能不能“正好停”在 4？","assumptions":"A + B ⇌ C 唯一反应，体积 V = 40（充分混合近似），质量作用速率 结合 = kon·[A]·[B]·V、解离 = koff·[C]·V；kon = 1.5、koff = 0.15；每个事件后体系完全混合，反应不影响其他速率；游离分子在反应室内做随机微动（布朗运动），只是可视化，不参与速率计算。","params":"数量 = 8（A、B 各 8 个）；体积 V = 40；kon = 1.5；koff = 0.15；终止时间 ≈ 60；吸附范围 = 1200（事件触发时临时打开，使任意一对游离 A、B 都能贴合）；反应室用 矩形(180, 130, 720, 330) 画出。ODE 平衡 c* = 4，[C]* = 0.1。","expected":"蓝色 A、绿色 B 在灰色反应室里做布朗微动；发生结合事件时被选中的一对贴合为互作对（虚线相连），解离事件再分开；复合物数在 2–6 之间跳动，浓度曲线围绕 0.1 波动，时间加权平均接近 0.1。","theory":"质量作用 ODE：dc/dt = kon·(N−c)²/V − koff·c，平衡 kon·(N−c)²/V = koff·c。代入得 c* = 4。Gillespie 事件等待时间 ~ 指数(a1 + a2)，事件类型按 a1、a2 的速率加权抽取（随机事件）。","misread":["把 ODE 的 0.1 当成每条轨迹都会停住的值：ODE 是无限分子数的平均场，小体系有约 ±1 个复合物的固有涨落。","以为浓度变量自动决定吸附概率：本例用自定义变量 池浓度 保存游离池浓度，吸附由显式 吸附() / 解除互作() 完成；游离分子的吸附距离平时为 0，只有事件发生时临时打开，避免随机微动改变 Gillespie 计数。","以为 c* 是 N/2：只有 kon/V、koff 取特定值时才等于 N/2。"],"experiments":["把 数量 改成 3（更小体系）：单条轨迹在 0–3 之间更剧烈跳动；换成 20 则更贴近 4。","把 kon 加倍（57.6 左右的目标 c* 会变化吗？）：看平衡公式和解离-结合平衡移动。","多运行几次，统计起点到平衡的时间与涨落幅度。","把 终止时间 改长，观察时间加权平均是否更稳定。"],"limits":"充分混合近似（没有空间扩散限制）；只含一个二分子可逆反应；互作上限 8 与反应室几何只是为了画布表现。","refs":["Gillespie (1977) 随机化学动力学","Kurtz (1972) 平均场极限","Van Kampen 随机过程"],"models":["adsorb"]},"动力学 · 受体-配体结合与 Hill 方程":{"stage":"进阶（约 10 分钟）","concept":"Langmuir 结合、Hill 方程、协同性、nH 与位点数不是一回事","question":"受体有多个结合位点就会得到 Hill 系数大于 1 的陡峭曲线吗？独立位点与协同结合在 θ–c 曲线上如何区分？","assumptions":"配体浓度 c 从 0 扫到 4（步长 0.25），Kd = 1。独立模型：4 个位点互不影响、每个位点 θ = c/(Kd+c)，总结合位点数 ~ 二项(4×400, θ) 统计。协同模型：整个受体二态开关，θ = c³/(Kd³ + c³)，结合受体数 ~ 二项(400, θ)。","params":"Kd = 1；位点数 = 4；受体数 = 400；重复次数 = 10；扫描点 = 17；协同n = 3（Hill 系数）。","expected":"c = Kd = 1 时两条曲线都约 0.5；独立位点曲线平缓，与 nH = 1 的双曲线重合；协同 n = 3 在 Kd 附近明显变陡（c = 0.5 时约 0.11，c = 2 时约 0.89）。","theory":"独立位点：θ = c/(Kd+c)（等价 Hill n = 1）；协同：θ = c^n/(Kd^n + c^n)；Hill 半饱和点 c = Kd，斜率为 nH。","misread":["把“有 4 个位点”当成 Hill 系数是 4：只要位点独立、Kd 相同，θ 仍是 c/(Kd+c)，nH = 1。","把 Hill 系数当成分子个数：它是经验性的协同陡峭度，可大于位点数，也可能小于 1（负协同）。","把 c = Kd 半饱和点当成结合最强点：那是 θ = 0.5 的位置，不是最大结合量。"],"experiments":["把 协同n 改成 1：协同曲线与独立曲线重合。","把 协同n 改成 2 或 4，观察曲线在 Kd 附近更陡。","把 Kd 改成 0.5，两条曲线都左移、半饱和点变成 c = 0.5。","把 重复次数 改成 1，看模拟曲线的抽样噪声。","趋势图默认 X 轴就是「配体浓度」，直接看严格的 θ–c 曲线。"],"limits":"只有两类理想化结合模型，没有配体耗竭、受体异质性、变构动力学与空间效应；Hill 方程只描述平衡。","refs":["Hill (1910) 血红蛋白氧结合","Monod–Wyman–Changeux (1965)","Ingalls 生物物理数学模型"],"models":["adsorb","binomial"]},"动力学 · 随机酶促反应与米氏方程":{"stage":"进阶（约 12 分钟）","concept":"随机事件抽样、稳态、米氏方程","question":"不直接套公式，而是逐个模拟结合、解离、催化，得到的速率曲线能否逼近米氏方程？","assumptions":"单底物、不可逆产物生成、酶总量恒定；每个小时间步内各分子独立，事件数用二项分布抽样；dt 足够小；底物浓度近似不变。","params":"酶总数 = 30；kon = 0.02（结合速率常数）；koff = 2（解离）；kcat = 1（催化）；dt = 0.05；Km = (koff+kcat)/kon = 150；Vmax = kcat·酶总数 = 30；实验重复 = 24；底物浓度 0–375（次数 × 25，共 16 点）。","expected":"低 [S] 时 v 随 S 近似线性上升，高 [S] 时趋于饱和 Vmax = 30；模拟点在米氏理论线附近小幅波动，趋势图默认 X = 底物。","theory":"v = Vmax·[S]/(Km + [S])，其中 Vmax = kcat·[E]总，Km = (koff + kcat)/kon。","misread":["模拟点有小幅波动是正常的抽样误差，不是公式错了。","Km 不是结合亲和力的解离常数 Kd：当 kcat 不可忽略时 Km ≈ (koff+kcat)/kon > Kd。"],"experiments":["把 酶总数 改成 60，Vmax 应翻倍而 Km 不变。","把 kcat 改成 0.1，观察 Vmax 下降。","把 dt 改成 0.2，观察离散采样的偏差是否变大。"],"limits":"没有别构调节、协同性、底物/产物抑制与酶失活；[E] 与 [S] 可比时随机性显著。","refs":["Michaelis & Menten (1913)","Gillespie 随机模拟算法"],"models":["enzyme","binomial"]},"动力学 · 随机 RNAP 结合与解离":{"stage":"进阶（约 8 分钟）","concept":"结合–解离动力学、随机轨迹平均、平衡态","question":"每个启动子随机结合/释放 RNAP，多条轨迹平均后如何逼近确定性的平衡值？","assumptions":"每个启动子只有“空”和“结合”两种状态，独立演化；kon、koff 恒定；每步用二项分布近似事件数；不考虑转录延伸。","params":"启动子数 = 80；轨迹数 = 60；kon = 0.08；koff = 0.12；平衡值 = N·kon/(kon+koff) = 32。","expected":"模拟结合量从 0 开始上升，在平衡值 32 附近波动（单条轨迹的固有涨落 √(Nθ(1−θ)) ≈ 4.4 个启动子）；60 条轨迹平均后噪声明显小，理论线平滑趋于 32。","theory":"d[结合]/dt = kon(N − 结合) − koff·结合；平衡 B* = N·kon/(kon+koff) = 32；特征时间 1/(kon+koff)。单条轨迹平衡时近似二项分布 二项(N, θ)，θ = kon/(kon+koff)，标准差 √(Nθ(1−θ)) ≈ 4.4。","misread":["单条轨迹到达平衡后仍会随机跳动，平均值才稳定。","平衡值不是 N/2，因为 kon 与 koff 不一定相等。"],"experiments":["把 kon 改成 0.16，平衡值应变为 48。","把 轨迹数 改成 10，看平均值噪声变大。","改 koff 观察达到平衡的速度。"],"limits":"没有协同结合、启动子间耦合、转录延伸与调控因子。","refs":["质量作用动力学","二项分布抽样"],"models":["binomial"]},"演化 · 随机博弈与进化稳定策略":{"stage":"进阶（约 12 分钟）","concept":"进化稳定策略（ESS）、复制方程、有限种群漂变","question":"鹰鸽博弈的 ESS 是 V/C = 0.4，为什么模拟曲线总在 0.4 附近上下波动，而不是精确停住？","assumptions":"无限种群、随机配对、收益固定可加的基准理论；每次模拟只取 120 个个体、每代打 240 场、收益有抽样噪声；加入 1% 突变维持多态；复制方程要求适应度为正，所以收益统一加基准 2。","params":"V = 2（获胜收益）；C = 5（受伤代价）；种群 = 120；轨迹数 = 30；对局数 = 240；突变率 = 0.01；ESS预测 = V/C = 0.4。","expected":"模拟鹰比例从 0.08 上升，常在 0.39–0.42 间波动；理论线平滑趋近 0.4。","theory":"鹰鸽混合 ESS：h* = V/C（要求 V < C）。复制方程 h' = h·W鹰 / W平均。","misread":["0.4 是无限种群、无突变、无抽样误差的确定性结果，不是每一代的必然值。","没有突变时 0 与 1 是吸收态；有限种群会漂过去。","负收益直接代复制方程会翻转选择方向，需要先平移收益。"],"experiments":["把 突变率 改成 0（删去突变），观察轨迹可能被吸收在 0 或 1。","把 种群 改成 600，看波动是否减小、更贴近 0.4。","把 对局数 改成 1000，减少收益估计噪声。"],"limits":"没有空间结构、重复博弈、学习与声誉机制；只是有限种群的近似模拟。","refs":["Maynard Smith & Price (1973)","Treisman (1981) 鹰鸽 ESS 动力学"],"models":["ess"]},"演化 · 单支 JC69 与替换饱和":{"stage":"进阶 / 大学（约 10 分钟）","concept":"JC69 模型、多重替换、饱和、距离校正","question":"观测差异为什么越来越贴近 0.75，而不是无限增长？JC69 距离能否恢复真实距离？","assumptions":"单支子代从祖先出发按 JC69 独立演化：四种碱基等频、任意碱基替换速率相同、位点独立、速率恒定、无插入缺失。","params":"祖先：随机序列(600, \"ACGT\") 生成的 600 bp DNA；速率 = 0.1 每位点每单位时间；实验重复 = 40；时间 = 次数 × 2（0–40，真实距离 d 到 4，p 到约 0.746 贴近 0.75）；校正距离 = JC69距离(观测差异)。同时统计 替换统计 / 转换数 / 颠换数 / GC含量 / 反向互补。","expected":"开头打印随机祖先的 GC 含量与反向互补长度；观测差异先近似线性上升，随后减速并贴近 0.75；t 到 24 之前校正距离接近真实距离 d，t = 40 时 d = 4 逼近饱和区，校正距离波动明显变大甚至因 p ≥ 0.75 无定义（图上该点留空）；末尾打印 替换统计 [差异数, p, 转换率, 颠换率] 与 转换数/颠换数 平均（JC69 下约 1 : 2）。","theory":"p = 3/4·(1 − e^(−4d/3))，d = 速率×时间；校正距离 d̂ = −3/4·ln(1 − 4p/3)，只在 p < 0.75 时有定义。","misread":["表观差异 p 不是真实替换数：同一位点可能发生多次替换甚至回复突变。","接近 0.75 时微小的抽样噪声会被放大，校正距离剧烈跳动不是程序错误。"],"experiments":["把 速率 改成 0.05 或 0.2，观察饱和到来的早晚。","把 实验重复 改成 200，看噪声是否减小但仍难挽救饱和。","把 速率 改成 0.02，观察校正距离是否更稳定。","把 祖先 = 随机序列(600, \"ACGT\") 换成 输入文本(\"粘贴 DNA：\", \"ACGT...\")，比较真实数据与 JC69 校正。"],"limits":"同 JC69 假设；无法处理转换/颠换偏好、GC 偏倚、位点速率异质性与插入缺失。","refs":["Jukes & Cantor (1969)","Felsenstein 系统发育学"],"models":["jc69"]},"演化 · 双分支突变与 JC69 校正":{"stage":"进阶 / 大学（约 15 分钟）","concept":"双分支总距离、抽样误差、替换饱和","question":"同一祖先分成两支独立突变，能否由两序列的表观差异推算总进化距离？什么时候会失效？","assumptions":"左右两支独立按 JC69 演化；位点数 800；每个时间点重复 50 对实验；速率恒定 0.08；双支总距离 = 2×速率×时间；位点独立。","params":"位点数 = 800（随机序列生成）；速率 = 0.08 每位点每单位时间；实验重复 = 50；时间 = 次数×0.4（共 63 点，t 到 24.8）；饱和线 = 0.75；显示起 = 0、显示长 = 40。同时累计 替换统计 的转换率 P 与颠换率 Q。","expected":"p 从 0 上升并贴近 0.75；每 8 个时间点打印 A / L / R 40 位比对与 . / ^ 差异标记和差异位点数；中段 JC69 校正距离围绕真实总距离，K80 校正距离给出相近结果（数据由 JC69 生成，κ≈1），P、Q 也随饱和接近 0.25、0.5；p≥0.75 时显示 ∞ 且曲线在该点断开。","theory":"两支总距离 d = 2vt；理论差异 p = 3/4·(1 − e^(−4·2vt/3))；JC69 校正 d̂ = −3/4·ln(1 − 4p/3)；K80 校正 d̂ = −1/2·ln(1−2P−Q) − 1/4·ln(1−2Q)。","misread":["双支总距离不是 速率×时间，而是 2×速率×时间。","p ≥ 0.75 时 JC69 距离无定义（∞），不是程序把数字算丢了。","数据按 JC69（κ = 1）生成时，K80 校正不会明显不同；只有真实数据存在转换偏好时 选用 K80 才有意义。"],"experiments":["把 显示长 改成 20 或 80，比较能看到的差异位点密度。","把 重复 63 次 改成 100，观察饱和后校正距离的失控。","把 位点数 提高到 3000、实验重复 提高到 100，看振荡是否缩小。","观察 P 与 Q 的比例是否接近 1 : 2（JC69 等速替换的预测）。"],"limits":"饱和区（p 接近 0.75）无法给出有限可靠距离；模型本身不含转换偏好、速率异质与插入缺失。","refs":["Jukes & Cantor (1969)","Kimura (1980)","Nei & Kumar 分子进化与系统发育"],"models":["jc69","k80"]},"演化 · 自然选择与随机漂变":{"stage":"进阶（约 12 分钟）","concept":"Wright–Fisher 模型、加性选择、漂变、有限种群方差","question":"自然选择存在时，为什么有限种群的平均频率仍会偏离确定性选择公式？小种群为什么更容易固定或丢失等位基因？","assumptions":"二倍体 Wright–Fisher：先用 选择一代(p, s, h) 做加性选择（h = 0.5，s = -0.04 表示不利于 a，相对适合度 AA/Aa/aa = 1/0.98/0.96），再用 漂变一代 从 2N 个基因拷贝中二项抽样；N = 25；160 条平行种群取平均；无突变、无迁移、随机交配。","params":"种群 = 25（二倍体个体数）；轨迹数 = 160；选择强度 = 0.04（代码里传 -选择强度）；初始频率 = 0.2；世代 = 60；模拟频率 = 160 个种群的平均。","expected":"先打印 AA/Aa/aa 相对适合度 1 / 0.98 / 0.96；平均模拟频率随选择上升但明显低于 选择一代() 的确定性理论线（小种群漂变与固定/丢失抵消了部分选择）；增大 N 后两者更接近。","theory":"选择一代(p, s, h=0.5)：w(AA)=1、w(Aa)=1+s/2、w(aa)=1+s，p' = (p² + p·q·w(Aa)) / w̄；漂变一代(p, N) = 二项(2N, p)/(2N)。单代漂变方差 ≈ p(1−p)/(2N)。","misread":["每次运行结果不同并不代表程序错误。","小种群的方差更大（∝ 1/(2N)）。","频率最终固定（1）或丢失（0）是有限种群随机抽样的结果。","这不等同于自然选择：没有选择时漂变也会导致固定或丢失。","增大种群大小后，轨迹通常更接近初始频率/理论预测，但不保证每一次都如此。"],"experiments":["把 种群 改成 5、25、200，比较平均线偏离理论的程度。","把 选择强度 改成 0，观察纯漂变的固定/丢失。","把 选择强度 改成 0.1，看选择与漂变谁占主导。","把 轨迹数 改成 20，看平均线噪声变大。"],"limits":"无突变、迁移、种群结构与重组；选择系数固定，不含显隐性差异。","refs":["Wright (1931)","Fisher (1930)","Gillespie 群体遗传学"],"models":["drift","hw","binomial"]},"交互 · 随机出生与指数增长":{"stage":"入门 → 进阶（约 8 分钟）","concept":"泊松出生、随机增长、期望与单条轨迹的区别","question":"指数增长公式 N0(1+r)^t 描述的是单一种群还是平均？为什么实际种群会明显偏离？","assumptions":"每个个体每代独立产生泊松(rN) 个新个体；r 恒定且非负；无死亡、无密度制约、无环境随机；40 条平行轨迹取平均。","params":"r：平均增长率（输入数字，默认 0.2）；初始数量 N0（输入数字，默认 10）；轨迹数 = 40；世代 = 20（线性坐标下终值约 383，曲线全程可见）；理论线直接调用 指数增长(N0, r, t)。","expected":"开头核对 指数增长(10, 0.2, 5) ≈ 24.88；模拟均值围绕理论曲线上升，40 条轨迹平均较平滑，但单条轨迹会明显上下偏离。","theory":"条件期望 E[N_{t+1}|N_t] = N_t(1+r)，所以平均 N_t = N0(1+r)^t = 指数增长(N0, r, t)；方差随 t 增大。","misread":["理论线不是每条轨迹的必经路线，只是期望。","小种群相对波动更大；r 为负时指数公式也会衰退，但本范例用 最大(0, ...) 限制。"],"experiments":["把 r 改成 0.1 或 0.6，比较曲线斜率。","把 N0 改成 1，看平均线与理论线的差异。","把 轨迹数 改成 5，看平均值噪声。"],"limits":"没有密度制约、死亡、环境随机性与携带容量；长期无限制增长不现实。","refs":["泊松分布","指数增长模型"],"models":["poisson","exponential"]},"生态 · 种间竞争与 Lotka–Volterra":{"stage":"进阶 / 大学（约 15 分钟）","concept":"种间竞争、Lotka–Volterra 方程、确定性共存与随机灭绝","question":"确定性方程说两物种能稳定共存（N1* = N2* = 187.5），为什么从 1 个个体开始入侵的物种 2 会有一部分轨迹永远消失？","assumptions":"两物种竞争：dN_i/dt = r_i·N_i·(1 − (N_i + α_ij·N_j)/K_i)；出生 ~ 泊松(r_i·N_i·dt)，死亡 ~ 泊松(r_i·N_i·(N_i + α_ij·N_j)/K_i·dt)，dt = 0.04；K1 = K2 = 300、r1 = 0.5、r2 = 0.45、α12 = α21 = 0.6（α12·α21 = 0.36 < 1，确定性共存）；N1(0) = 180、N2(0) = 1，40 条平行模拟。","params":"r1 = 0.5、r2 = 0.45；K1 = K2 = 300；a12 = a21 = 0.6；dt = 0.04；代数 = 800（T = 32）；轨迹数 = 40；初始N1 = 180、初始N2 = 1。共存平衡 N1* = N2* = 187.5。","expected":"确定性 N2 平滑上升到约 180–190；模拟中约 40–60% 的轨迹（初始只有 1 个个体，早期死亡率不低）物种 2 灭绝归零并永远停住；全部轨迹均值被 0 拉低，而“存活者 N2”均值跟随确定性曲线。","theory":"确定性竞争平衡：N1* = K1(1−α12)/(1−α12α21)、N2* = K2(1−α21)/(1−α12α21) = 187.5。近 0 时入侵者人均增长率 ≈ r2·(1 − α21·N1*/K2) = 0.18；单个体建立前有不可忽略的随机死亡风险，灭绝态 N = 0 是吸收态。","misread":["把确定性方程的“共存平衡”理解为每个有限种群都一定存活：小种群入侵时随机灭绝的概率不可忽略。","用全部轨迹的平均 N2 去和确定性线比较：被灭绝轨迹的 0 会拉低均值，应比较“存活者均值”或注明存活比例。","以为重复运行取平均就能消除灭绝：灭绝比例本身是模型结果的一部分（生存概率）。","以为竞争导致灭绝：这里确定性共存，灭绝来自种群数量少的随机性（demographic stochasticity）。"],"experiments":["把 初始N2 改成 5 或 10：灭绝比例下降，模拟均值更接近确定性线。","把 轨迹数 改成 100：存活比例与存活者均值更稳定。","把 a12 改成 1.2（α12·α21 > 1）：确定性结果变成竞争排斥，比较两类“灭绝”的区别。","把 代数 改短（如 300）看入侵早期的随机性，或改长看两条曲线是否共同趋于 187.5。"],"limits":"随机性只来自出生/死亡的泊松抽样；无空间结构、环境随机、突变与资源自旋；dt 为欧拉步长，没有精确连续时间抽样。","refs":["Lotka (1925) / Volterra (1926) 竞争方程","Gillespie (1977) 出生-死亡过程","Kurtz (1972) 平均场极限"],"models":["logistic","poisson"]}},"ids":["rnap_elongation","brownian","chemotaxis","diffusion_limited","mass_action","hill_binding","enzyme_michaelis","rnap_binding","hawk_dove_ess","jc69_single","jc69_dual","genetic_drift","exponential_growth","competition_lv"],"prep":{"name":"上手预备 · 画布元素：Pro / DNA / RNA","mode":"image","vars":[],"code":"# 内置元素：Pro 是蛋白质椭圆，DNA / RNA 是核酸\n# 参数：Pro(x, y, 长径, 短径, \"标注\", \"颜色\")\n\nDNA(500, 210, 700)\nRNA(330, 470, 260)\n\nPro(500, 210, 62, 44, \"RNAP\", \"紫\")\nPro(596, 210, 30, 30, \"σ\", \"橙\")\nPro(250, 340, 38, 26, \"\", \"绿\")\nPro(500, 470, 24, 24, \"β\", \"红\")\n\n输出 \"椭圆中心标注示例：σ 因子\"\n输出 \"（示意图形：真实蛋白质结构请查阅 PDB 数据库）\"\n","doc":{"stage":"入门 · 第 1 次接触（约 2 分钟）","concept":"内置图形元素、坐标与参数","question":"怎样用一行中文代码画出蛋白质和核酸，并标注它的中心？","assumptions":"图形只是示意：椭圆不代表真实原子坐标，画布也不是按纳米绘制的真实比例尺。","params":"Pro(x, y, 长径, 短径, \"标注\", \"颜色\")：中心坐标与椭圆半轴；DNA(x, y, 长度) / RNA(x, y, 长度)：核酸中心与长度。画布约 1000×620。","expected":"画布上出现一条 DNA、一条 RNA 和四个蛋白质椭圆，标注写在椭圆中心。","theory":"无理论预测；这是图形系统入门范例。","misread":["把椭圆当作真实蛋白质结构（真实结构请查 PDB）。","以为坐标单位是 Å 或 nm；这里只是画布像素。"],"experiments":["把 Pro 的长径、短径改成不同数值，观察椭圆胖瘦。","把颜色换成「红」「绿」或 #4a6ec9。","移动 RNA 的 y 坐标到 DNA 下方。"],"limits":"纯示意图形，不能用于结构分析或计算分子量。","refs":["RCSB PDB（真实结构数据库）","DeerLab《使用指南》· 图形函数"],"models":[]}}};
+const EX = DATA.examples;
+const DOC = DATA.docs;
+const PREP = DATA.prep || null;
+const MODE_LABEL = { image: "图像实验室", data: "数据实验室" };
+const $ = id => document.getElementById(id);
+const esc = s => String(s === undefined || s === null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t.__tm); t.__tm = setTimeout(() => t.classList.remove("show"), 1700);
+}
+
+/* 编码后通过 URL hash 传给 deerlab.html（不依赖 localStorage） */
+function encodePayload(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function toolUrl(payload) {
+  return "deerlab.html#code=" + encodePayload(payload);
+}
+
+/* 跳转前也把数据放进 localStorage：即使相对链接被托管环境拦截，DeerLab 打开后也能读到 */
+function rememberPayload(payload) {
+  try { localStorage.setItem("deerlab.pending", JSON.stringify({ ...payload, ts: Date.now() })); } catch (e) { }
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast("已复制代码"), () => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast("已复制代码"); } catch (e) { toast("复制失败，请手动选择代码"); }
+  ta.remove();
+}
+
+/* ---------- 5 分钟实验 ---------- */
+function taskCode(n) {
+  return `# 5 分钟实验：为什么小种群更容易丢失等位基因？
+# 你只需要改一行：设 小种群大小 = ${n}
+# 大种群固定为 100 个二倍体个体，两个种群都从初始频率 0.5 出发
+设 小种群大小 = ${n}
+设 大种群大小 = 100
+设 初始频率 = 0.5
+设 小种群频率 = 初始频率
+设 大种群频率 = 初始频率
+
+# 每一代：从上一代的基因库里随机抽 2N 个等位基因（二项抽样）
+重复 60 次:
+    设 世代 = 次数 + 1
+    设 小种群频率 = 二项(2 * 小种群大小, 小种群频率) / (2 * 小种群大小)
+    设 大种群频率 = 二项(2 * 大种群大小, 大种群频率) / (2 * 大种群大小)
+    采样("世代", 世代, "小种群频率", 小种群频率, "大种群频率", 大种群频率)
+    如果 世代 % 20 == 0:
+        输出 "第", 世代, "代  小种群 =", 四舍五入(小种群频率, 3), "  大种群 =", 四舍五入(大种群频率, 3)
+
+输出 "小种群更容易漂到 0（丢失）或 1（固定）"
+`;
+}
+
+let taskN = 10;
+let taskPayload = null;
+function updateTask() {
+  const code = taskCode(taskN);
+  $("taskCode").textContent = code;
+  $("taskLineCode").textContent = "设 小种群大小 = " + taskN;
+  $("taskN").textContent = String(taskN);
+  $("taskN2").textContent = String(taskN);
+  const payload = {
+    code, mode: "data", title: "5 分钟实验 · 遗传漂变",
+    model: "genetic_drift", run: true,
+    vars: [["世代", 0], ["小种群频率", 0.5], ["大种群频率", 0.5]]
+  };
+  taskPayload = payload;
+  $("taskOpen").href = toolUrl(payload);
+}
+$("taskOpen").addEventListener("click", () => { if (taskPayload) rememberPayload(taskPayload); });
+$("taskRange").oninput = e => { taskN = +e.target.value; updateTask(); };
+$("taskCopy").onclick = () => copyText(taskCode(taskN));
+updateTask();
+
+/* ---------- 范例卡片 ---------- */
+let currentIdx = 0;
+let currentItem = null;
+function renderGrid(filter) {
+  const grid = $("grid"); grid.innerHTML = "";
+  EX.forEach((ex, i) => {
+    if (filter && filter !== "all" && ex.mode !== filter) return;
+    const d = DOC[ex.name] || {};
+    const card = document.createElement("article");
+    card.className = "ex-card";
+    card.dataset.idx = String(i);
+    card.innerHTML = `
+      <div class="meta"><span class="mode-tag ${ex.mode}">${MODE_LABEL[ex.mode] || ex.mode}</span>
+        <span style="font-size:10.5px;color:var(--ink3)">${esc(d.stage || "")}</span></div>
+      <h4>${esc(ex.name)}</h4>
+      <p>${esc(d.concept || "")}</p>
+      <div class="q">${esc(d.question || "")}</div>
+      <div style="font-size:11px;color:var(--accent);margin-top:2px;">查看完整说明 →</div>`;
+    card.onclick = () => openDoc(i);
+    grid.appendChild(card);
+  });
+}
+$("filters").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    $("filters").querySelectorAll("button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    renderGrid(b.dataset.f);
+  };
+});
+
+function listHtml(arr) {
+  if (!Array.isArray(arr)) return esc(arr || "");
+  return "<ul>" + arr.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+}
+
+function showDoc(ex, d) {
+  $("mTitle").textContent = ex.name;
+  $("mSub").textContent = (MODE_LABEL[ex.mode] || ex.mode) + " · " + (d.stage || "") + (d.concept ? " · " + d.concept : "");
+  $("mBody").innerHTML = `
+    <div class="doc-sec full"><div class="k">要回答的问题</div><div class="v">${esc(d.question || "")}</div></div>
+    <div class="doc-sec"><div class="k">模型假设</div><div class="v">${esc(d.assumptions || "")}</div></div>
+    <div class="doc-sec"><div class="k">参数及含义</div><div class="v">${esc(d.params || "")}</div></div>
+    <div class="doc-sec"><div class="k">预期现象</div><div class="v">${esc(d.expected || "")}</div></div>
+    <div class="doc-sec"><div class="k">理论预测</div><div class="v">${esc(d.theory || "")}</div></div>
+    <div class="doc-sec"><div class="k">常见误读</div>${listHtml(d.misread)}</div>
+    <div class="doc-sec"><div class="k">可做参数实验</div>${listHtml(d.experiments)}</div>
+    <div class="doc-sec full"><div class="k">模型局限</div><div class="v">${esc(d.limits || "")}</div></div>
+    <div class="doc-sec"><div class="k">参考来源</div>${listHtml(d.refs)}</div>
+    <div class="doc-sec"><div class="k">关联模型</div><div class="v">${(d.models && d.models.length) ? d.models.map(m => '<code>' + esc(m) + '</code>').join(" ") : "—"}</div></div>
+    <div class="doc-sec full"><div class="k">最小可运行代码</div><pre><code>${esc(ex.code)}</code></pre></div>`;
+  $("modalMask").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function openDoc(i) {
+  currentIdx = i;
+  const ex = EX[i];
+  currentItem = { code: ex.code, mode: ex.mode, name: ex.name, vars: ex.vars || [] };
+  showDoc(ex, DOC[ex.name] || {});
+}
+
+function openPrep() {
+  if (!PREP) return;
+  currentItem = { code: PREP.code, mode: PREP.mode, name: PREP.name, vars: PREP.vars || [] };
+  showDoc(PREP, PREP.doc || {});
+}
+
+function closeDoc() {
+  $("modalMask").classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+$("mClose").onclick = closeDoc;
+$("modalMask").addEventListener("mousedown", e => { if (e.target === $("modalMask")) closeDoc(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDoc(); });
+$("mCopy").onclick = () => { if (currentItem) copyText(currentItem.code); };
+$("mOpen").onclick = () => {
+  if (!currentItem) return;
+  const ex = currentItem;
+  const payload = {
+    code: ex.code, mode: ex.mode, vars: ex.vars || [], title: ex.name, run: false
+  };
+  rememberPayload(payload);
+  const w = window.open(toolUrl(payload), "_blank");
+  if (!w) { toast("浏览器拦截了新窗口，已改为当前页打开"); location.href = toolUrl(payload); }
+};
+
+$("prepDoc").onclick = openPrep;
+$("prepOpen").onclick = () => {
+  if (!PREP) return;
+  const payload = { code: PREP.code, mode: PREP.mode, vars: PREP.vars || [], title: PREP.name, run: false };
+  rememberPayload(payload);
+  const w = window.open(toolUrl(payload), "_blank");
+  if (!w) { toast("浏览器拦截了新窗口，已改为当前页打开"); location.href = toolUrl(payload); }
+};
+renderGrid("all");
+</script>
+</body>
+</html>

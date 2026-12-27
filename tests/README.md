@@ -1,0 +1,32 @@
+# DeerLab 测试套件
+
+## 一、单元测试（Node，无需浏览器，秒级）
+
+```powershell
+node tests/run-tests.js
+```
+
+- 环境：`tests/lib/harness.js` 在 Node 中用 Proxy 桩件替代 DOM，直接加载 `DeerLab/deerlab.html` 的内联脚本，暴露解释器内部对象。**每次运行都重新抽取脚本，始终测试最新代码**。
+- 覆盖（26 项断言）：
+  - 语法加载（等价 `node --check`）
+  - 内容回归：`范例.html` 全部 14 个范例 + 上手预备代码可解析
+  - 防回归：M2（裸 =）、M5（多重赋值）、M6（比较语义）、M7（非法数字）、M9（幂优先）、M13（概率分支）、M15（翻译器标识符）、M16（直方/柱状）、M3/M4（解析警告）
+  - 运行时：S1（halt 中断长循环）、S2a/S2b（等待真实计时）、循环求和、函数嵌套
+- 退出码 0 = 全部通过。
+
+## 二、浏览器回归（Edge/Chrome 无头，覆盖 UI 与渲染）
+
+```powershell
+# 1) 启动本地服务器（仓库根目录）
+python -m http.server 8123 --bind 127.0.0.1
+
+# 2) 生成用例并逐一无头运行（约 3 分钟，产生 _audit/dumps-browser/）
+pwsh -File tests/browser/run.ps1
+
+# 3) 核对转储结果
+node tests/browser/verify.js
+```
+
+- 用例：全部范例 + 冒烟（数据/图像）+ T1-T15 定向验证（`tests/browser/build-cases.js` 生成）。
+- 依赖：Edge 或 Chrome（脚本自动探测常见安装路径）。
+- 注意：在 DSH 沙箱环境中，浏览器无头进程需要「完全权限」批准才能运行；在普通终端（PowerShell/CMD）中直接运行即可，无此限制。

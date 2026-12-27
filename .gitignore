@@ -1,0 +1,10 @@
+# 测试产物与临时文件
+_audit/
+
+# 依赖与日志
+node_modules/
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db

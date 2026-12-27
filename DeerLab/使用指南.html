@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DeerLab 使用指南 · 写给第一次写代码的人</title>
+<style>
+:root{
+  --bg:#fbf8f1;
+  --bg2:#f6f1e6;
+  --panel:#fffefb;
+  --line:#ece5d6;
+  --line2:#e0d8c7;
+  --ink:#2f2c26;
+  --ink2:#5d5749;
+  --ink3:#98917f;
+  --accent:#b3703f;
+  --accent-soft:#f7ebdd;
+  --green:#5c8a72;
+  --blue:#4a6ec9;
+  --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,"Courier New",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+section.card{scroll-margin-top:56px;}
+body{
+  margin:0;background:
+    radial-gradient(900px 520px at 12% -10%, #fff6e4 0%, rgba(255,246,228,0) 60%),
+    radial-gradient(760px 460px at 96% 0%, #f1f5ec 0%, rgba(241,245,236,0) 58%),
+    var(--bg);
+  color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:880px;margin:0 auto;padding:0 22px 90px;}
+::selection{background:rgba(179,112,63,.2);}
+
+/* ---------- 封面 ---------- */
+.cover{padding:64px 0 34px;text-align:center;}
+.cover .eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:2.4px;color:var(--accent);
+  text-transform:uppercase;opacity:.85;
+}
+.cover h1{font-size:35px;line-height:1.35;font-weight:600;letter-spacing:-.8px;margin:12px 0 10px;}
+.cover h1 em{font-style:normal;color:var(--accent);}
+.cover .lead{font-size:14.5px;color:var(--ink2);max-width:520px;margin:0 auto;}
+.cover .rule{width:46px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent),transparent);margin:22px auto 0;opacity:.5;}
+
+/* ---------- 导航 ---------- */
+nav{
+  position:sticky;top:0;z-index:20;margin:0 -22px 8px;padding:9px 22px;
+  background:rgba(251,248,241,.86);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none;}
+nav a{
+  flex:none;font-size:11.5px;color:var(--ink2);text-decoration:none;
+  border:1px solid var(--line2);border-radius:20px;padding:3px 11px;background:#fffefb;
+  transition:.15s;white-space:nowrap;
+}
+nav a:hover{color:var(--accent);border-color:rgba(179,112,63,.45);background:var(--accent-soft);}
+
+/* ---------- 章节 ---------- */
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:15px;
+  padding:26px 30px 28px;margin:16px 0;box-shadow:0 1px 2px rgba(120,100,60,.03);
+}
+h2{
+  font-size:19.5px;font-weight:600;letter-spacing:-.2px;margin:0 0 6px;
+  display:flex;align-items:center;gap:10px;
+}
+h2 .no{
+  flex:none;font-family:var(--mono);font-size:11px;color:#fff;background:var(--accent);
+  width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  font-weight:500;letter-spacing:0;
+}
+h3{font-size:14.5px;font-weight:600;margin:24px 0 4px;color:var(--ink);}
+h3::before{content:"▸ ";color:var(--accent);opacity:.55;font-size:12px;}
+p{margin:8px 0;color:var(--ink2);}
+p.lead2{color:var(--ink);font-size:14px;}
+b,strong{color:var(--ink);font-weight:600;}
+.hint{font-size:12px;color:var(--ink3);}
+ol,ul{margin:8px 0 8px 2px;padding-left:20px;color:var(--ink2);}
+li{margin:5px 0;}
+li::marker{color:var(--accent);}
+
+/* ---------- 行内代码 ---------- */
+code{
+  font-family:var(--mono);font-size:12.6px;
+  background:#f5efe2;border:1px solid #eae1cf;border-radius:4px;
+  padding:1px 5px;color:#8a5b32;white-space:nowrap;
+}
+pre{
+  margin:10px 0 14px;background:#fdfbf6;border:1px solid var(--line);
+  border-radius:10px;padding:13px 16px;overflow-x:auto;
+}
+pre code{
+  display:block;background:none;border:none;padding:0;color:#3c372e;
+  font-size:12.8px;line-height:1.85;white-space:pre;
+}
+.k{color:#a4572c;font-weight:600;}
+.f{color:#4a6ec9;}
+.s{color:#5c8a72;}
+.n{color:#8a6bb0;}
+.c{color:#a8a08c;font-style:italic;}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:12.8px;}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;}
+.tbl-scroll table{margin:0;min-width:540px;}
+th{
+  text-align:left;font-weight:600;color:var(--ink2);background:var(--bg2);
+  padding:8px 11px;border-bottom:1px solid var(--line2);white-space:nowrap;
+}
+td{padding:8px 11px;border-bottom:1px solid #f2ecdf;color:var(--ink2);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+td code{white-space:nowrap;}
+td b{font-weight:600;}
+
+/* ---------- 提示块 ---------- */
+.tip,.warn{
+  border-radius:9px;padding:11px 14px;margin:12px 0;font-size:12.8px;line-height:1.8;
+}
+.tip{background:#f0f5ef;border:1px solid #dfe9dc;color:#4a6b58;}
+.warn{background:#fdf3ea;border:1px solid #f2e0cd;color:#8a5b32;}
+.tip b,.warn b{color:inherit;font-weight:600;}
+
+/* ---------- 界面示意图 ---------- */
+.map{margin:14px 0 6px;border:1px solid var(--line2);border-radius:11px;overflow:hidden;background:#fffdf8;}
+.map-top{
+  padding:9px 13px;background:var(--bg2);border-bottom:1px solid var(--line);
+  font-size:11.5px;color:var(--ink2);font-family:var(--mono);
+}
+.map-body{display:grid;grid-template-columns:1fr 1fr;min-height:132px;}
+.map-pane{padding:14px 15px;font-size:12px;color:var(--ink2);border-right:1px solid var(--line);}
+.map-pane:last-child{border-right:none;background:#fcfaf4;}
+.map-pane .map-sub{font-size:11px;color:var(--ink3);margin-top:6px;line-height:1.7;}
+
+/* ---------- 对照卡的箭头 ---------- */
+.arrow{color:var(--accent);opacity:.6;font-family:var(--mono);}
+
+/* ---------- 按钮样式示例 ---------- */
+kbd{
+  font-family:var(--mono);font-size:11px;background:#fff;border:1px solid var(--line2);
+  border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:var(--ink2);
+}
+
+/* ---------- 结尾 ---------- */
+.end{
+  margin-top:38px;padding-top:24px;border-top:1px solid var(--line);
+  text-align:center;font-size:12px;color:var(--ink3);line-height:2;
+}
+.end q{font-style:normal;display:block;margin:4px auto;max-width:600px;}
+.toTop{display:inline-block;margin-top:16px;font-size:11px;color:var(--accent);text-decoration:none;}
+
+@media (max-width:640px){
+  .wrap{padding:0 14px 70px;}
+  nav{margin:0 -14px 8px;padding:9px 14px;}
+  .card{padding:20px 17px 22px;border-radius:12px;}
+  .cover h1{font-size:24px;line-height:1.45;letter-spacing:-.4px;}
+  .map-body{grid-template-columns:1fr;}
+  .map-pane{border-right:none;border-bottom:1px solid var(--line);}
+  table{font-size:12px;}
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+}
+@media print{
+  body{background:#fff;}
+  nav,.toTop{display:none;}
+  .card{break-inside:avoid;box-shadow:none;}
+  pre{break-inside:avoid;}
+}
+
+p code, li code, .tip code, .warn code { white-space: normal; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="cover">
+    <div class="eyebrow">DeerLab v3.6 · User Guide</div>
+    <h1>用中文写代码，<em>把生命现象跑起来</em></h1>
+    <p class="lead">
+      本指南面向零基础读者，无需英文基础或本地软件。建议先运行遗传漂变入门示例，再按「变量 → 循环 → 随机 → 画布 → 内置模型 → 函数全表」顺序查阅。
+    </p>
+    <div class="rule"></div>
+  </div>
+
+  <nav>
+    <a href="#start">① 三分钟上手</a>
+    <a href="#ui">② 界面与实验室</a>
+    <a href="#var">③ 变量与赋值</a>
+    <a href="#logic">④ 循环与判断</a>
+    <a href="#rand">⑤ 随机与分布</a>
+    <a href="#draw">⑥ 画布与互作</a>
+    <a href="#model">⑦ 内置生物模型</a>
+    <a href="#chart">⑧ 看曲线与拟合</a>
+    <a href="#save">⑨ 存档与导出</a>
+    <a href="#err">⑩ 报错与答疑</a>
+    <a href="#ref">⑪ 函数全表</a>
+    <a href="#dict">⑫ 中英对照</a>
+    <a href="#key">⑬ 键盘符号</a>
+    <a href="#demo">⑭ 十四个范例</a>
+    <a href="#index">⑮ 函数—范例索引</a>
+    <a href="deerlab.html" style="color:var(--accent);border-color:rgba(179,112,63,.45);background:var(--accent-soft)">⏵ 打开编程工具</a>
+  </nav>
+
+  <!-- ================= 1 ================= -->
+  <section class="card" id="start">
+    <h2><span class="no">01</span>三分钟上手：先跑一条漂变曲线</h2>
+    <p class="lead2">核心编程工具是文件 <code>deerlab.html</code>，双击用浏览器打开即可，不需要联网；<code>范例.html</code> 与《使用指南》是配套的独立页面。</p>
+
+    <ol>
+      <li><b>打开首页</b>，选择<b>数据实验室</b>（曲线 + 统计拟合）。想同时看分子图形时选<b>图像实验室</b>（画布 + 趋势图），语法完全一样。</li>
+      <li><b>把下面这段代码贴进编辑器</b>。它模拟一个小种群中等位基因频率的随机波动（遗传漂变）。</li>
+      <li><b>左侧「监控变量」加上</b> <code>世代 = 0</code> 和 <code>频率 = 0.5</code>，曲线才会画出来。</li>
+      <li><b>点右上角「运行」</b>（或按 <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd>），看曲线怎样随机上下走。</li>
+    </ol>
+
+<pre><code># 三分钟上手：小种群中的遗传漂变
+设 种群 = 20
+设 频率 = 0.5
+
+重复 60 次:
+    设 世代 = 次数 + 1
+    设 频率 = 二项(2 * 种群, 频率) / (2 * 种群)
+    如果 世代 % 10 == 0:
+        输出 "第", 世代, "代   频率 =", 四舍五入(频率, 3)
+
+输出 "小种群会随机漂到 0（丢失）或 1（固定）"
+</code></pre>
+
+    <table>
+      <tr><th>这一行</th><th>意思</th></tr>
+      <tr><td><code># …</code></td><td>注释，写给自己的话，程序会跳过</td></tr>
+      <tr><td><code>设 种群 = 20</code></td><td>造一个叫「种群」的盒子，先放进 20（二倍体个体数 N）</td></tr>
+      <tr><td><code>重复 60 次:</code></td><td>下面缩进的内容重复做 60 遍；内置变量 <code>次数</code> 从 0 数到 59</td></tr>
+      <tr><td><code>设 频率 = 二项(2 * 种群, 频率) / (2 * 种群)</code></td><td>从 2N 个基因拷贝里随机抽 2N 次，得到下一代的等位基因频率</td></tr>
+      <tr><td><code>如果 世代 % 10 == 0:</code></td><td><code>%</code> 是取余数；每 10 代才打印一次，避免刷屏</td></tr>
+      <tr><td><code>输出 "第", 世代, …</code></td><td>把多项内容用逗号连起来打印到控制台</td></tr>
+      <tr><td><code>四舍五入(频率, 3)</code></td><td>保留 3 位小数，只影响打印，不影响计算</td></tr>
+    </table>
+
+    <div class="tip">
+      <b>缩进就是层级。</b>冒号 <code>:</code> 结尾的行下面，必须空 4 个空格再写内容（按 Tab 或直接敲空格都行）。
+      缩进错了，程序会把这行当成上一层的兄弟，结果就不对了。
+    </div>
+
+    <h3>对接「5 分钟实验」与第 0 步上手预备</h3>
+    <p>
+      打开独立的<b>范例与上手页 <code>范例.html</code></b>（首页有链接），最上面是
+      <b>「5 分钟实验：为什么小种群更容易丢失等位基因？」</b>：拖动滑块改小种群大小 N（4–60），
+      点「在 DeerLab 中打开并运行」就能直接看到两条平行曲线。范例页还提供一个<b>不占范例名额的「第 0 步」</b>——
+      画布元素 <code>Pro</code> / <code>DNA</code> / <code>RNA</code>，是所有图像范例的前置操作，两分钟就能看完。
+    </p>
+    <div class="warn">
+      <b>5 分钟实验后的附注：为什么用二项抽样？</b>
+      二倍体种群有 N 个个体，就有 2N 个等位基因拷贝。下一代的 2N 个拷贝相当于从上一代基因库（频率 p）中独立有放回地抽 2N 次，
+      所以抽样结果服从 <code>二项(2N, p)</code>，除以 2N 才是频率。它的均值仍是 p，但单代方差约为
+      <code>p(1−p)/(2N)</code>：N 越小，方差越大，小种群就更容易漂到 0 或 1。
+      原「概率 · 二项抽样与均值收敛」范例讲的正是这条 <code>二项</code> 公式，现在作为本实验的附注，不再单占一个范例位。
+    </div>
+    <div class="tip">
+      <b>范例页链接打不开？</b>直接在 <code>deerlab.html</code> 顶栏点<b>「导入范例」</b>：里面按顺序放着 1 个上手预备 + 14 个模型范例，
+      点击即可载入编辑器并切换到对应模式。从 v2.0 起范例与上手独立成 <code>范例.html</code>，工具页只负责编程、画布、变量与输出；
+      旧版交互任务保留在冻结的 <code>biolab-v1.19.html</code>。
+    </div>
+  </section>
+
+  <!-- ================= 2 ================= -->
+  <section class="card" id="ui">
+    <h2><span class="no">02</span>界面在哪，两个实验室怎么选</h2>
+
+    <div class="map">
+      <div class="map-top">① 顶栏：返回 · 指南 / 模型说明 · 导入范例 / 存档 · 运行 · 停止 · 重置 · 单步执行 · 到下次采样 · 到循环结束 · 速度 · 布局</div>
+      <div class="map-body">
+        <div class="map-pane">
+          ② 代码区
+          <div class="map-sub">左侧是行号，运行时当前行会变色；底部一排灰色小标签是「插入」快捷键。</div>
+        </div>
+        <div class="map-pane">
+          ③ 输出区
+          <div class="map-sub">上半是画布（或折线图），下半是控制台，<code>输出</code> 的文字都落在这里。</div>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <tr><th>实验室</th><th>界面组成</th><th>适用场景</th></tr>
+      <tr><td><b>图像实验室</b></td><td>画布 + 变量小窗 + 可展开的折线图；画布可关闭</td><td>既要绘制结构（蛋白、核酸），又要观察变量随时间的变化</td></tr>
+      <tr><td><b>数据实验室</b></td><td>只有折线图 + 图例 + 控制台，<b>没有画布</b></td><td>纯算数：动力学、演化、漂变、竞争；图表常驻右侧，可做拟合与方差分析</td></tr>
+    </table>
+    <p class="hint">数据实验室里写 <code>圆(…)</code> 不会报错，但不会显示图形，因为数据实验室不提供画布。如需绘图请切换到图像实验室。</p>
+
+    <table>
+      <tr><th>按钮</th><th>作用</th></tr>
+      <tr><td><b>速度</b> / <b>重置</b> / <b>停止</b></td><td>调运行速度；清空画布、图表与控制台；中止跑飞的程序（如死循环）</td></tr>
+      <tr><td><b>并排 / 代码 / 输出</b>、<b>全屏</b></td><td>布局切换；全屏把输出面板放大到整个浏览器窗口，再点一次或按 <kbd>Esc</kbd> 退出</td></tr>
+      <tr><td><b>↶ / ↷</b>、<b>草稿自动保存</b></td><td>撤销 / 重做；代码和变量面板每 10 秒自动存进本浏览器，崩溃或误关后可恢复</td></tr>
+      <tr><td><b>转 Python / 转中文</b></td><td>一个按钮来回切换：点「转 Python」把代码栏里的中文代码直接替换为 Python（可撤销）；按钮随即变成「转中文」，再点一次恢复转换前的中文代码（原中文代码保存在本浏览器）</td></tr>
+      <tr><td><b>模型说明</b></td><td>列出当前代码涉及的模型：假设、适合模型、不适合与写法，可切换 13 个内置模型</td></tr>
+      <tr><td><b>导入范例</b></td><td>内置 1 个上手预备与 14 个模型范例，点击载入编辑器并切换到对应实验室；可勾选「载入后立即运行」</td></tr>
+      <tr><td><b>＋ 变量</b>、<b>＋ 图案</b>、<b>关闭画布</b></td><td>添加监控变量；图像实验室里拖动生成 <code>Pro(...)</code> 图案；隐藏画布、只留趋势图</td></tr>
+      <tr><td><b>统计拟合</b>（趋势图一侧）</td><td>对当前趋势图的采样数据做线性 / 指数 / 逻辑斯谛 / 米氏 / 幂律拟合，可选计算方差。数据实验室 / 关闭画布时在趋势图标题栏；图像实验室画布打开时在右侧「趋势图表」浮窗标题栏</td></tr>
+      <tr><td><b>单步执行 / 到下次采样 / 到循环结束</b></td><td>三个调试按钮，让程序在指定位置暂停并显示「已暂停 · 第 N 行」；再点任一调试按钮继续，点「运行」一路跑完，点「重置」重新开始</td></tr>
+    </table>
+
+    <h3>边写边提示：中英文自动补全</h3>
+    <p>在代码区输入一个汉字或两个以上英文字母，就会弹出匹配的语法与函数提示，同时写着中文写法、英文写法和一句说明。注释与字符串里不会弹出提示。</p>
+    <table>
+      <tr><th>操作</th><th>效果</th></tr>
+      <tr><td>输入中文或英文</td><td>出现匹配项（如 <code>重</code>、<code>rep</code>）；<b>↑ / ↓</b> 上下切换，点击亦可选中</td></tr>
+      <tr><td><b>Tab / Enter</b></td><td>插入选中的模板，模板里的数字或名字已选中，直接改写即可</td></tr>
+      <tr><td><b>Esc</b></td><td>关闭提示，保留已输入的字符；输入空格后提示也会自动收起</td></tr>
+    </table>
+
+    <h3>模型说明：假设、适合模型与写法</h3>
+    <p>
+      模型被误用时，往往不是公式算错，而是把模型用到了假设之外。点顶栏「模型说明」（或点击控制台顶部自动出现的
+      <code>本程序涉及模型：…</code> 链接），面板固定给出四块：<b>模型假设</b>、<b>适合模型</b>、<b>不适合</b>（什么情况下应换模型或只作粗略参考）与<b>写法</b>（最小可运行示例）。
+      顶部可切换 13 个模型：指数增长、逻辑斯谛、遗传漂变、Hardy–Weinberg、随机游走、扩散、米氏方程、JC69、K80、二项、泊松、正态、ESS。
+      也可以在代码里写 <code>输出 模型说明("JC69")</code> 直接打印；支持模型中文名或英文关键词（如 <code>"米氏"</code>、<code>"漂变"</code>、<code>"HW"</code>）。
+    </p>
+  </section>
+
+  <!-- ================= 3 ================= -->
+  <section class="card" id="var">
+    <h2><span class="no">03</span>会变的值：变量、赋值与输入</h2>
+    <p class="lead2">变量就是一个带名字的盒子。改变盒子里数值的方式只有下面几种。</p>
+
+    <table>
+      <tr><th>方式</th><th>写法</th><th>说明</th></tr>
+      <tr><td>定义时给初值</td><td><code>设 温度 = 25</code> · <code>设 名字 = "大肠杆菌"</code></td><td>第一次出现用 <code>设</code>；值可以是数字或文字</td></tr>
+      <tr><td>重新赋值</td><td><code>设 x = x + 10</code> 或 <code>x = x + 10</code></td><td>右边先算，再盖掉原来的值；右边可以引用自己</td></tr>
+      <tr><td>复合写法（省事版）</td><td><code>x += 1</code> · <code>x -= 0.5</code> · <code>x *= 2</code> · <code>x /= 4</code></td><td>等价于 <code>x = x + 1</code> 等，加减乘除都能缩写</td></tr>
+      <tr><td>在循环中逐步更新</td><td><code>设 数量 = 数量 * 1.1</code></td><td>做模型最核心的写法：每轮更新一次，曲线就是这样来的；<code>次数</code> 是循环内置计数变量（从 0 起）</td></tr>
+      <tr><td>让对方输入</td><td><code>设 温度 = 输入("今天的温度？", 25)</code></td><td>运行时弹窗；第二个参数是默认值（见下）</td></tr>
+    </table>
+
+<pre><code>设 数量 = 10
+重复 40 次:
+    设 数量 *= 1.1              # 相当于 数量 = 数量 * 1.1
+    如果 次数 % 10 == 0:
+        输出 "第", 次数, "轮   数量 =", 四舍五入(数量, 1)
+</code></pre>
+
+    <h3>批量定义与命名规则</h3>
+<pre><code>设 a = 0, b = 0, c = 0      # 一行多个，逗号隔开
+设 x1, x2, x3 = 1           # 三个都等于 1
+</code></pre>
+    <p>也可以在变量栏点「批量」按钮，一行写一个或用空格、逗号隔开（如 <code>温度=25</code>）；初值可省略（默认 0），重名会自动跳过。</p>
+    <table>
+      <tr><th>可以</th><th>不可以</th></tr>
+      <tr>
+        <td>中文、英文、数字、下划线；如 <code>浓度</code>、<code>gc_rate</code>、<code>样品2</code></td>
+        <td>空格、加号、括号、引号；不能以数字开头（<code>2号</code> 不行）；不能和关键字同名（<code>如果</code>）</td>
+      </tr>
+    </table>
+    <div class="warn">
+      <b>变量名不能「动态生成」。</b>像 <code>设 "样品" + 次数 = 0</code> 是不行的。
+      循环里请用一个变量配合 <code>次数</code> 计算，或者用 <code>列表</code> 把一批值装起来。
+    </div>
+
+    <h3>监控变量和代码里的变量是什么关系</h3>
+    <p>左侧「监控变量」决定<b>画哪几条线</b>，并<b>给出开局的值</b>。点「+ 变量」时，小窗会列出代码里已用 <code>设</code> 设立的变量（带简单初值），点选即可，标「已监控」的不会重复添加；它只扫描打开小窗时的代码，之后改名不会自动同步。</p>
+    <table>
+      <tr><th>情况</th><th>会发生什么</th></tr>
+      <tr><td>面板和代码里都有，代码里改了它</td><td>曲线跟着代码走（推荐）</td></tr>
+      <tr><td>面板里有，代码里没动它</td><td>曲线是一条水平直线</td></tr>
+      <tr><td>代码里有，面板里没有</td><td>能算，但不会进图表；想看得补一个同名监控变量</td></tr>
+      <tr><td>名字写错一个字</td><td><b>不报错</b>，按 0 处理并给黄字警告——先检查拼写</td></tr>
+    </table>
+
+    <h3>让程序提问：输入</h3>
+    <table>
+      <tr><th>写法</th><th>拿到的值</th><th>什么时候用</th></tr>
+      <tr><td><code>输入("提示")</code></td><td>能当数字就当数字，否则是文字</td><td>最省心，一般都用这个</td></tr>
+      <tr><td><code>输入数字("提示", 默认值)</code></td><td>一定是数字，填错当 0</td><td>明确要算数时</td></tr>
+      <tr><td><code>输入文本("提示", 默认值)</code></td><td>一定是文字，原样保留</td><td>要名字、序列、句子时</td></tr>
+      <tr><td><code>输入表格("提示")</code>（别名 <code>粘贴表格</code>）</td><td>二维列表（每行一个列表）</td><td>粘贴 CSV / TSV 真实数据，逗号、制表符或空白分隔</td></tr>
+      <tr><td><code>解析表格("文本")</code></td><td>二维列表，不弹窗</td><td>把一小段 CSV 文本直接解析；字符串里支持 <code>\n</code> 与 <code>\t</code></td></tr>
+    </table>
+<pre><code>设 r = 输入("增长率 r（比如 0.3）：", 0.3)
+设 菌名 = 输入文本("菌株名称：", "E. coli")
+设 表 = 输入表格("粘贴 CSV（第一行可留作表头）：")
+输出 菌名, "的增长率是", r, "；表格共", 长度(表), "行"
+</code></pre>
+    <div class="tip">
+      <b>三条规则：</b>① 按 <kbd>Enter</kbd> 确认，<kbd>Esc</kbd> 或「取消」会结束这次运行；
+      ② 弹窗期间程序暂停，不会偷偷往下跑；③ <code>输入()</code> 不能写在 <code>定义</code> 的函数体里面。
+    </div>
+
+    <h3>字符串与数学小工具</h3>
+    <table>
+      <tr><th>想做什么</th><th>写法</th><th>返回</th></tr>
+      <tr><td>找子串位置 / 是否包含</td><td><code>查找(文本, "ATG")</code>；<code>查找(文本, "ATG", 起始位)</code>；<code>包含(文本, "ATG")</code></td><td>下标（从 0 起），找不到为 <code>-1</code> / 真或假</td></tr>
+      <tr><td>替换 / 分割 / 切片</td><td><code>替换(文本, "T", "U")</code>（第 4 位写 <code>1</code> 只换第一处）；<code>分割("A,C,G", ",")</code>；<code>切片(文本, 0, 3)</code></td><td>新字符串 / 列表 / 子串</td></tr>
+      <tr><td>按下标取字符 / 遍历</td><td><code>取(文本, 0)</code>（支持中文，从 0 起）；<code>对于 碱基 从 "ACGT":</code></td><td>单个字符</td></tr>
+    </table>
+    <p class="hint">例如查酶切位点：<code>如果 查找(序列, "GAATTC") &gt;= 0:</code>；把 DNA 写成 RNA：<code>替换(序列, "T", "U")</code>。</p>
+    <table>
+      <tr><th>想算</th><th>写法</th></tr>
+      <tr><td>平方根 / 绝对值 / 指数 / 对数</td><td><code>平方根(x)</code> · <code>绝对值(x)</code> · <code>exp(x)</code> · <code>ln(x)</code></td></tr>
+      <tr><td>取整 / 四舍五入 / 最值 / 幂</td><td><code>取整(x)</code> · <code>四舍五入(x)</code>、<code>四舍五入(x, 2)</code> · <code>向上取整(x)</code> · <code>最小(a,b)</code>、<code>最大(a,b)</code>（可接收列表）· <code>幂(a,b)</code> 或 <code>a ^ b</code></td></tr>
+      <tr><td>一批数的统计</td><td><code>求和(列表)</code> · <code>平均值(列表)</code> · <code>方差(列表)</code>（除以 n）· <code>标准差(列表)</code> · <code>中位数(列表)</code></td></tr>
+      <tr><td>限制区间与常数</td><td><code>限幅(x, 0, 1)</code>；<code>π</code>（直接写这个符号）</td></tr>
+    </table>
+  </section>
+
+  <!-- ================= 4 ================= -->
+  <section class="card" id="logic">
+    <h2><span class="no">04</span>会重复的值：循环、判断与函数</h2>
+
+    <h3>如果 / 否则如果 / 否则</h3>
+<pre><code>设 v = 9.3
+如果 v &gt; 8:
+    输出 "反应很快"
+否则如果 v &gt; 3:
+    输出 "中等"
+否则:
+    输出 "很慢"
+</code></pre>
+
+    <h3>重复 / 当 / 直到 / 对于</h3>
+<pre><code>重复 10 次:                 # 固定次数，次数 = 0…9
+    输出 次数
+
+设 i = 0
+当 i &lt; 5:                   # 先判断，条件为真就一直做
+    i += 1
+
+设 j = 0
+直到 j &gt;= 5:                # 先做一遍，再判断是否该停（至少执行一次）
+    j += 1
+
+对于 x 从 范围(0, 5):        # 依次取 0,1,2,3,4
+    输出 x
+
+对于 碱基 从 列表("A", "T", "G"):
+    输出 碱基
+</code></pre>
+    <p>循环里可以提前退出或跳过本轮：<code>跳出</code>（break）、<code>继续</code>（continue）；四种循环都支持。<code>范围(5)</code> 就是从 0 到 4；<code>对于 碱基 从 "ACGT":</code> 也能直接逐字符遍历。</p>
+    <p class="hint">循环计数与变量作用域：<code>次数</code> 在「重复 / 当 / 直到」循环中从 0 起逐轮递增，循环结束后恢复原绑定（不残留到循环外）；「对于」循环结束后同样恢复循环变量原值（原先不存在则删除）。执行「继续」会跳过本轮剩余语句且不记录该轮采样，并照常判断循环终止条件；执行「跳出」或「返回」也会通过统一的收尾逻辑恢复变量。自定义函数的参数与局部赋值保存在函数作用域内，退出函数后不影响外部同名变量；函数体内同样支持「直到」循环与嵌套「定义」。</p>
+
+    <h3>函数：把一段操作起个名字</h3>
+<pre><code>定义 平方(x):
+    返回 x * x
+
+定义 分类(v):
+    如果 v &gt; 8:
+        返回 "高"
+    否则:
+        返回 "低"
+
+输出 平方(7), 分类(9)
+</code></pre>
+    <p class="hint">在画图模式里，函数还能当「自定义图案」用：函数体里写 <code>圆</code>、<code>线</code>，调用函数名就等于画出这个图案。第 6 节有病毒颗粒的完整例子。</p>
+
+    <h3>列表、字典与矩阵</h3>
+<pre><code>设 列表 = 列表()
+设 列表 = 添加(列表, 1)        # 添加 返回新列表，必须写回变量
+设 列表 = 添加(列表, 2)
+
+设 计数 = 字典()              # 也支持 字典("A", 1, "C", 2) 直接给初值
+对于 碱基 从 "ACGTACGTAA":
+    如果 包含(计数, 碱基):
+        设置(计数, 碱基, 取(计数, 碱基) + 1)   # 原地修改，不用写回
+    否则:
+        设置(计数, 碱基, 1)
+输出 "A 的个数 =", 取(计数, "A"), "  键 =", 键列表(计数), "  种类 =", 长度(计数)
+删除键(计数, "A")
+
+设 M = 矩阵(2, 3, 0)          # 2 行 3 列，初值 0
+矩阵设置(M, 0, 1, 5)           # M[0][1] = 5
+输出 取(M, 0, 1), 取(M, 1, 2)  # 5, 0
+</code></pre>
+    <div class="tip">
+      <b>哪些函数会修改原变量？</b> <code>设置 / 矩阵设置 / 删除键 / 移动</code> 会原地修改原变量；
+      而 <code>添加 / 替换 / 分割 / 切片 / 拼接 / 洗牌 / 抽样</code> 会<b>返回新值而不修改原变量</b>，
+      须写成 <code>设 列表 = 添加(列表, 新值)</code>。若仅写 <code>添加(列表, 新值)</code>，控制台会发出黄字警告，提示返回值未被接收。
+    </div>
+    <p class="hint">字典也支持 <code>取(d, 键, 默认值)</code>：键不存在时返回指定的默认值，而非 0。</p>
+  </section>
+
+  <!-- ================= 5 ================= -->
+  <section class="card" id="rand">
+    <h2><span class="no">05</span>会随机的值：概率分布与随机过程</h2>
+    <p class="lead2">生物系统里到处是随机：分子碰撞、突变、遗传漂变。DeerLab 内置了一整套随机数和概率分布，写中文就能用。</p>
+
+    <h3>最常用的三个</h3>
+    <table>
+      <tr><th>写法</th><th>拿到什么</th><th>典型用途</th></tr>
+      <tr><td><code>随机()</code></td><td>0 到 1 之间的小数（不含 1）</td><td>抛硬币、按比例抽签</td></tr>
+      <tr><td><code>随机整数(1, 6)</code></td><td>1、2、3、4、5、6 之一（含两端）</td><td>掷骰子、随机挑位置</td></tr>
+      <tr><td><code>概率(0.3)</code>（别名 <code>伯努利</code>）</td><td><b>真</b> 或 <b>假</b></td><td>30% 的机会发生某事</td></tr>
+    </table>
+<pre><code>设 正面 = 0
+重复 100 次:
+    如果 概率(0.5):
+        设 正面 = 正面 + 1
+输出 "正面", 正面, "次"
+</code></pre>
+    <div class="tip"><b>概率(p) 和 随机() 是一回事：</b><code>如果 概率(p):</code> 完全等价于 <code>如果 随机() &lt; p:</code>；后一种写法更灵活，可让概率随条件变化。</div>
+
+    <h3>从分布里抽样</h3>
+    <table>
+      <tr><th>写法</th><th>含义</th><th>典型用途与中文例</th></tr>
+      <tr><td><code>二项(n, p)</code></td><td>n 次独立试验里成功的次数</td><td>抛 20 次硬币数正面（<code>二项(20, 0.3)</code> 平均 6）；2N 个基因拷贝抽样；每轮的反应事件数</td></tr>
+      <tr><td><code>泊松(λ)</code></td><td>一定时间内事件发生的次数</td><td>每代出生数、每步反应事件数（<code>泊松(4)</code> 平均 4）</td></tr>
+      <tr><td><code>正态(均值, 标准差)</code></td><td>钟形分布的随机数</td><td>分子每步的 x / y 位移（<code>正态(0, 1)</code> 标准正态）</td></tr>
+      <tr><td><code>指数(λ)</code></td><td>两次事件之间的等待时间，均值 1/λ</td><td>Gillespie 反应等待时间（<code>指数(0.5)</code>）</td></tr>
+      <tr><td><code>几何(p)</code></td><td>首次成功前试了多少次，均值 1/p</td><td>RNAP 等待一次延伸成功（<code>几何(0.1)</code> 平均 10）</td></tr>
+      <tr><td><code>随机数(a, b)</code>（别名 <code>均匀</code>）</td><td>a 到 b 之间的小数</td><td><code>随机数(10, 20)</code></td></tr>
+      <tr><td><code>随机方向()</code></td><td>0 到 2π 的方向角（弧度）</td><td>让分子朝均匀随机的方向走一步</td></tr>
+    </table>
+    <p class="hint">写英文也认：<code>binomial</code>、<code>poisson</code>、<code>normal</code>、<code>randint</code>、<code>uniform</code>。参数会检查：概率类必须在 0–1；<code>二项</code> 的 n 必须 ≥ 0；<code>泊松</code> 的 λ ≥ 0；<code>指数</code> 的 λ &gt; 0；正态的标准差不能为负（为 0 会警告退化为常数）。</p>
+
+    <h3>从列表里挑，以及按速率竞争的事件</h3>
+    <table>
+      <tr><th>写法</th><th>作用</th></tr>
+      <tr><td><code>选择(列表)</code></td><td>等概率挑一个</td></tr>
+      <tr><td><code>加权选择(列表, 权重)</code></td><td>按权重挑，权重大的更常被选中</td></tr>
+      <tr><td><code>洗牌(列表)</code></td><td>返回打乱顺序的新列表，原列表不变</td></tr>
+      <tr><td><code>抽样(列表, k)</code> / <code>重抽样(列表, k)</code></td><td>不放回 / 有放回地抽 k 个，后者适合 bootstrap 与群体抽样</td></tr>
+      <tr><td><code>随机事件(事件名列表, 速率列表)</code></td><td>按速率加权抽一个事件名；也支持 <code>随机事件("结合", r1, "解离", r2)</code>。配 <code>指数(总速率)</code> 得到等待时间，可做 Gillespie 式模拟</td></tr>
+    </table>
+<pre><code>设 碱基 = 列表("A", "T", "G", "C")
+输出 选择(碱基)
+输出 加权选择(列表("鹰", "鸽"), 列表(4, 1))   # 鹰占 80%
+输出 洗牌(碱基), 抽样(碱基, 2)
+
+# 竞争事件：结合 / 解离 / 催化 三选一
+设 事件 = 随机事件(列表("结合", "解离", "催化"), 列表(0.5, 0.2, 0.3))
+输出 "抽到事件", 事件
+</code></pre>
+
+    <h3>想让结果可复现：种子</h3>
+    <p>程序开头写 <code>种子(42)</code>，之后每次运行得到的随机序列完全一样；所有内置随机源（<code>随机 / 随机事件 / 二项 / 泊松 / 正态 / 指数 / 几何</code> 以及 <code>突变</code> 的逐位抽样）共用同一条随机流。不写种子时每次运行自动换新种子，所以每次曲线有细微波动；运行结束控制台会显示「本次随机种子 …」，抄进 <code>种子(数字)</code> 就能重演这一次。</p>
+
+    <h3>随机游走、距离判定与趋化</h3>
+    <table>
+      <tr><th>写法</th><th>作用</th></tr>
+      <tr><td><code>随机游走(步数, 步长)</code></td><td>二维随机游走，返回从 <code>[0, 0]</code> 开始的坐标列表 <code>[[x,y], …]</code>；每步方向在 0–2π 均匀随机、长度固定为步长</td></tr>
+      <tr><td><code>随机移动(元素, 步长)</code></td><td><b>只移动该元素自身</b>（默认独立，不带动互作簇；「独立运动」设为假时带动整簇）；位移在画布边界处截断；步长为负时警告并按绝对值处理，步长为 0 时不移动也不触发吸附</td></tr>
+      <tr><td><code>随机移动簇(元素, 步长)</code></td><td>让该元素所在的<b>整个互作簇</b>一起随机走一步（整簇外接矩形回退到边界内）</td></tr>
+      <tr><td><code>距离(...)</code> / <code>表面距离(A, B)</code></td><td>两点或两元素的中心距 / 表面间隙（中心距 − 两半径，DNA 按轴线投影；可为负）</td></tr>
+      <tr><td><code>在范围内(...)</code> / <code>在吸附范围内(A, B)</code></td><td>判断距离是否 ≤ 半径 / 表面间隙是否 ≤ 有效吸附距离（后者只读，不绑定、不改状态）</td></tr>
+      <tr><td><code>方向(...)</code></td><td>从点 1 指向点 2 的弧度角：0 向右，π/2 向下（y 轴向下）</td></tr>
+      <tr><td><code>趋化(元素, x, y, 步长, 偏向)</code></td><td>以 |偏向| 的概率朝目标方向（含 ±0.25 rad 扰动）移动固定步长，否则随机方向移动；默认步长 10、偏向 0.7；<b>只移动该元素自身</b>。偏向为负时目标方向旋转 π（背离目标）；步长 ≤ 0 时不移动也不触发吸附</td></tr>
+      <tr><td><code>趋利避害(元素, 利x, 利y, 害x, 害y, 步长, 偏向)</code></td><td>把「指向利点的单位向量」与「背离害点的单位向量」相加作为偏好方向；每步按偏向沿该方向走，否则随机走；只移动该元素自身</td></tr>
+    </table>
+    <p class="hint"><code>趋化</code> 是单目标版；旧的 <code>趋利</code> 仍作为 <code>趋化</code> 的兼容别名可用，<code>避害</code> 已移除（调用时会提示改写成 <code>趋化(..., -偏向)</code>）。</p>
+    <div class="tip">
+      <b>怎样客观地看模拟结果？</b>二维固定步长随机游走 n 步后的均方位移是 <code>n × 步长²</code>，均方根位移约为 <code>平方根(n) × 步长</code>；但单条轨迹可能走得很远，也可能绕回起点。
+      趋化只是有偏随机游走：它每步只看当前位置与利点、害点的相对方向，不做规划、不学习。判断它是否有效，应比较多条轨迹的平均距离，并设纯随机对照组。
+    </div>
+  </section>
+
+  <!-- ================= 6 ================= -->
+  <section class="card" id="draw">
+    <h2><span class="no">06</span>会画的值：元素、画布、吸附距离与浓度</h2>
+
+    <h3>先搞清楚坐标与查看方式</h3>
+    <p>画布是一块 <b>1000 × 620</b> 的纸，左上角是 (0, 0)。<b>x 往右变大，y 往下变大</b>（和数学课的 y 轴相反）。正中间大约是 <code>(500, 310)</code>。</p>
+    <div class="tip">
+      <b>点击画布看坐标：</b>在画布上点击会出现虚线十字和坐标提示：点到元素显示名称与中心坐标（椭圆中心、核酸中心、矩形中心、线段中点或文字锚点），点到互作连线中点显示两端名称与中点坐标，点空白处显示该点坐标。再点其他位置即更新；<b>再点一次已选中的点 / 连线附近会取消选择</b>，去掉十字虚线、圆环与读数框；第二次按住（长按）已选标识附近再拖动，选点会随手指 / 触控笔移动，方便连续读数。重新运行或清空后消失。
+    </div>
+    <div class="tip">
+      <b>缩放画布：</b>触屏用<b>双指捏合 / 张开</b>缩放画布内容本身（以两指中点为中心），不会放大整个网页；放大后单指拖动平移，鼠标滚轮也能以指针位置为中心缩放。<b>双击画布</b>恢复 100%。缩放只影响显示，元素坐标仍是 1000 × 620 的原始坐标。
+    </div>
+
+    <h3>蛋白质 / 椭圆：椭圆（Pro）</h3>
+    <p><code>椭圆</code> 是首选统一写法，<code>Pro</code>、<code>蛋白</code> 与它完全同义。参数可只写前几个，后面自动用默认值：</p>
+<pre><code>椭圆(x, y)                        # 半径 46 的正圆
+椭圆(x, y, 70, 40)                # 长径 70、短径 40 的椭圆
+椭圆(x, y, 70, 40, "σ", "紫")     # 中心写 σ，紫色
+Pro(x, y, 70, 40, "σ", "紫")
+Pro(x, y, 70, "σ", "紫")          # 第 4 位写成文字时按标注处理，短径=长径
+</code></pre>
+    <table>
+      <tr><th>参数</th><th>含义</th><th>不写时</th></tr>
+      <tr><td>x, y</td><td>中心位置</td><td>500, 300</td></tr>
+      <tr><td>长径</td><td>横向半径</td><td>46</td></tr>
+      <tr><td>短径</td><td>纵向半径</td><td>等于长径（就是圆）</td></tr>
+      <tr><td>标注</td><td>写在中心的字，比如 <code>σ</code>、<code>RNAP</code></td><td>空</td></tr>
+      <tr><td>颜色</td><td>中文色名或 <code>#8b7be8</code></td><td>棕色</td></tr>
+    </table>
+    <p class="hint">标注字号会随椭圆大小自动缩放，长名字不会被撑出去。</p>
+
+    <h3>核酸：核酸（DNA / RNA）</h3>
+<pre><code>核酸(500, 200, 660, "DNA")        # 双链，带碱基横档
+核酸(340, 460, 260, "RNA")        # 单链，橙色
+核酸(340, 460, 260, "RNA", "绿")  # 可选第 5 位颜色
+DNA(500, 200, 660)                # 等价于 核酸(..., "DNA")
+RNA(340, 460, 260)                # 等价于 核酸(..., "RNA")
+</code></pre>
+    <p>第三个参数是长度（横向像素），中心落在 (x, y)；类型不写时默认 DNA。</p>
+
+    <h3>基础图元与让元素动起来</h3>
+    <table>
+      <tr><th>写法</th><th>画什么</th></tr>
+      <tr><td><code>椭圆(x, y, 长径, 短径, "标注", "颜色")</code></td><td>椭圆（推荐）；<code>Pro</code>、<code>蛋白</code> 同义</td></tr>
+      <tr><td><code>圆(x, y, r, "标注", "颜色")</code></td><td>等半径的圆；注意第 4 位是标注而不是短径</td></tr>
+      <tr><td><code>矩形(x, y, 宽, 高, "颜色", "标注")</code></td><td>左上角在 (x, y) 的方块</td></tr>
+      <tr><td><code>线(x1, y1, x2, y2, "颜色")</code> / <code>文字(x, y, "内容", 字号, "颜色")</code></td><td>两点之间的直线 / 一行说明文字</td></tr>
+      <tr><td><code>清空()</code></td><td>擦掉整块画布</td></tr>
+    </table>
+<pre><code>DNA(500, 220, 700)
+设 酶 = Pro(180, 350, 46, 34, "RNAP", "紫")
+重复 20 次:
+    移动(酶, 180 + 次数 * 25, 350)    # 绝对位置
+    等待(40)                          # 停 40 毫秒再走（最长 4000）
+</code></pre>
+    <table>
+      <tr><th>调用</th><th>行为</th><th>适用场景</th></tr>
+      <tr><td><code>移动(元素, x, y)</code> / <code>位移(元素, dx, dy)</code></td><td><b>整簇</b>平移（保持簇内相对位形），目标 x、y 指元素几何中心，整簇回退至画布边界内</td><td>整体搬运复合物</td></tr>
+      <tr><td><code>随机移动(元素, 步长)</code></td><td><b>只移动该元素自身</b>（默认独立），簇内其它成员不动</td><td>多个蛋白各自独立扩散</td></tr>
+      <tr><td><code>随机移动(元素, 步长, "独立")</code></td><td>同上，显式写成独立模式</td><td>强调只动自己</td></tr>
+      <tr><td><code>随机移动簇(元素, 步长)</code></td><td><b>整簇</b>一起随机走一步</td><td>整个复合物随机扩散</td></tr>
+      <tr><td><code>趋化(元素, …)</code>、<code>趋利避害(…)</code></td><td><b>只移动该元素自身</b></td><td>配体向目标趋化</td></tr>
+    </table>
+    <p class="hint">想让 <code>随机移动</code> 默认带动整簇？把元素的 <code>独立运动</code> 设为假：<code>设元素变量(元素, "独立运动", 假)</code>。边界处理按<b>整簇外接矩形</b>回退，簇不会被拉变形；每次移动后自动做一次吸附判定（每个被移动的元素最多检查 3 个最近候选伙伴）。</p>
+
+    <h3>自定义图案：给一组线条起个名字（病毒颗粒延伸示例）</h3>
+    <p>用 <code>定义</code> 写一个函数，函数名就成了新的图形。原「自定义图案 · 病毒颗粒」不再占范例名额，移到这里作为函数画图的延伸示例：</p>
+<pre><code>定义 病毒(x, y, r, 名字):
+    圆(x, y, r, 名字, "紫")
+    重复 10 次:
+        设 a = 次数 * 3.14159 / 5
+        设 cx = cos(a)
+        设 cy = sin(a)
+        线(x + r * cx, y + r * cy, x + r * 1.4 * cx, y + r * 1.4 * cy)
+        圆(x + r * 1.5 * cx, y + r * 1.5 * cy, r * 0.17, "", "绿")
+
+病毒(380, 300, 62, "衣壳")
+病毒(680, 300, 40, "颗粒")
+
+输出 "两个颗粒，同一个图案定义（示意图形，并非真实病毒结构）"
+</code></pre>
+    <p>颜色可直接写中文色名：<b>紫 蓝 绿 橙 红 青 灰 棕 粉 靛 黄 黑 白</b>；也可写十六进制如 <code>"#8b7be8"</code>。写错颜色名不报错，会自动换成默认棕色。</p>
+    <p class="hint"><b>快捷添加图案：</b>图像实验室输出面板右上角「＋ 图案」可拖动预览椭圆的长径 / 短径、填写字母标注、用色块或色环选色，点「插入代码」写入一行 <code>Pro(500, 310, 60, 45, "σ", "#7b6fe0")</code> 并立即预览。</p>
+
+    <h3>批量生成元素、元素变量与互作</h3>
+    <p>画布上的每个元素（<code>Pro</code>、<code>椭圆</code>、<code>圆</code>、<code>核酸</code>、<code>矩形</code> 等）都带一张自己的变量表。<b>每个元素的值互相独立</b>：修改 A 的半径或浓度不会影响 B。未知名字会作为自定义变量保存，可用 <code>元素变量(元素, 名字)</code> 读回。</p>
+    <table>
+      <tr><th>变量</th><th>读写</th><th>语义</th></tr>
+      <tr><td><code>x</code> <code>y</code></td><td>读 / 写</td><td>元素的<b>中心坐标</b>（矩形、线段按几何中心）；写入相当于整簇移动</td></tr>
+      <tr><td><code>半径</code></td><td>读 / 写</td><td>外接半径：椭圆 / 圆 = max(长径, 短径)；矩形 = √(w²+h²)/2；DNA / RNA = 长度 / 2（但吸附判定用长轴投影，见下）</td></tr>
+      <tr><td><code>名称</code></td><td>读 / 写</td><td>显示名，也是状态字符串与互作连线用的名字</td></tr>
+      <tr><td><code>状态</code></td><td>读 / 写</td><td><code>游离</code> 或 <code>与X互作</code>；多互作写成 <code>与X互作、与Y互作</code>。写入 <code>游离</code> 等于解除互作，写入 <code>与X互作</code> 等于绑定</td></tr>
+      <tr><td><code>互作对象</code></td><td>读</td><td>按互作建立顺序返回的<b>元素列表</b>（同 <code>互作对象(元素)</code>）</td></tr>
+      <tr><td><code>互作数</code></td><td>读</td><td>当前互作的个数（同 <code>互作数(元素)</code>）</td></tr>
+      <tr><td><code>吸附距离</code></td><td>读 / 写</td><td>像素；表面间隙 ≤ 吸附距离时触发吸附。负数按 0 处理（黄字提示）</td></tr>
+      <tr><td><code>浓度</code></td><td>读 / 写</td><td>默认 1；<b>参与吸附概率计算</b>（见公式）。写 0 的元素不参与吸附，负数按 0 处理</td></tr>
+      <tr><td><code>类型</code></td><td>读 / 写</td><td>默认按图元：<code>蛋白质</code> / <code>DNA</code> / <code>RNA</code> / <code>矩形</code> / <code>文字</code>；可改成任意字符串（如 <code>配体</code>、<code>受体</code>）</td></tr>
+      <tr><td><code>可互作类型</code></td><td>读 / 写</td><td>字符串或列表，例如 <code>"配体"</code> 或 <code>列表("受体", "DNA")</code>；为空表示不限类型</td></tr>
+      <tr><td><code>独立运动</code></td><td>读 / 写</td><td>真（默认）：<code>随机移动</code> 只动自己；假：<code>随机移动</code> 也带动整簇</td></tr>
+      <tr><td><code>刚性吸附</code></td><td>读 / 写</td><td>自动（默认）/ 真 / 假；见下面的浓度公式与结合概率</td></tr>
+      <tr><td><code>颜色</code></td><td>读 / 写</td><td>颜色名或 <code>#rrggbb</code></td></tr>
+    </table>
+    <p class="hint"><code>活性</code> 只是保留的字段名：当前不驱动任何内置行为，需要时当作自定义变量自己读写即可。</p>
+    <table>
+      <tr><th>写法</th><th>作用</th></tr>
+      <tr><td><code>批量元素("圆", 12, 200, 200, 4, 90, 80, 14)</code></td><td>按网格批量生成元素，返回元素列表。参数顺序：类型（椭圆 / 圆 / Pro / 蛋白 / 核酸 / DNA / RNA / 矩形 / 文字）、数量、起始 x、起始 y、列数、横向间距、纵向间距、尺寸、颜色（可选）、名称前缀（可选）</td></tr>
+      <tr><td><code>批量圆(12, 200, 200, 15, 4, 90, 80, "绿", "圆")</code></td><td>等价于 <code>批量元素("圆", 12, 200, 200, 4, 90, 80, 15, "绿", "圆")</code>；参数顺序：数量、x、y、尺寸、列数、横距、纵距、颜色、前缀</td></tr>
+      <tr><td><code>元素变量(元素, "状态")</code>、<code>元素状态(元素)</code></td><td>读取状态字符串；<code>元素变量</code> 还能读 <code>浓度</code>、<code>类型</code>、<code>互作数</code>、<code>可互作类型</code>、<code>独立运动</code>、<code>刚性吸附</code> 等</td></tr>
+      <tr><td><code>设元素变量(元素, "吸附距离", 40)</code></td><td>只修改这个元素的变量；<code>x / y / 半径 / 名称 / 颜色 / 状态 / 吸附距离 / 浓度 / 类型 / 可互作类型 / 独立运动 / 刚性吸附</code> 会直接更新画布或行为</td></tr>
+      <tr><td><code>互作数(元素)</code> / <code>互作数(元素, "DNA")</code></td><td>互作个数 / 与指定类型元素互作的个数（按建立互作时记录的类型，也匹配当前类型）</td></tr>
+      <tr><td><code>互作对象(元素)</code></td><td>按互作建立顺序返回互作对象（元素）列表</td></tr>
+      <tr><td><code>距离(元素A, 元素B)</code>、<code>表面距离(A, B)</code></td><td>中心距 / 表面间隙（可为负，表示重叠）</td></tr>
+      <tr><td><code>在吸附范围内(A, B)</code></td><td>只读判定：表面间隙 ≤ 有效吸附距离，<b>不绑定、不改状态</b>，返回真 / 假</td></tr>
+      <tr><td><code>吸附(A, B)</code></td><td>显式绑定：判定为真时贴合为互作并返回 1，否则返回 0；已互作再写返回 1（幂等）</td></tr>
+      <tr><td><code>解除互作(元素)</code> / <code>解除互作(元素, 伙伴)</code></td><td>解除全部互作 / 只解除与某个伙伴的互作；无互作时给黄字提示；解除后<b>冷却 1 步</b></td></tr>
+      <tr><td><code>设互作速率(k)</code>、<code>设基准浓度(c)</code>、<code>设刚性吸附(真/假/自动)</code></td><td>调节结合概率公式里的 k（默认 1）、基准浓度 c0（默认 1）、刚性吸附模式（默认 自动）</td></tr>
+      <tr><td><code>元素变量名(元素)</code></td><td>列出该元素可用的变量名</td></tr>
+    </table>
+
+    <h4>几何模型与吸附距离（画布互作的核心）</h4>
+    <ul>
+      <li><b>椭圆 / 圆：</b>中心 (x, y)，外接半径 r = max(长径, 短径)。</li>
+      <li><b>矩形：</b>中心为 (x + w/2, y + h/2)，r = √(w² + h²) / 2（用外接圆近似）。</li>
+      <li><b>DNA / RNA：</b>中心 (x, y)，轴线为 (x − L/2, y) → (x + L/2, y)，半宽 w = 图形高度的一半；
+        吸附判定用<b>点到轴线段的距离 − 半宽 − 对方半径</b>，所以不会因为把整条 DNA 包进外接圆而“隔着很远就吸上”；
+        给 DNA 写 <code>半径</code> 只改变长度（半径 = 长度 / 2），不影响吸附判定，并会给黄字说明。</li>
+      <li><b>表面间隙：</b><code>gap(A, B) = 中心距 − rA − rB</code>（DNA 用上面的轴线投影）；gap ≤ 吸附距离时触发吸附。</li>
+      <li><b>吸附距离取值：</b>只有一方设了就用该值；<b>双方都设了取较小值</b>（双方都愿意靠近才结合）；双方都为 0 永不吸附；负值按 0 处理。</li>
+      <li>一对元素重复吸附只算一次（幂等）；一个元素可同时与多个元素互作，<b>上限 8</b>，超出不再新增并给黄字警告。</li>
+    </ul>
+
+    <h4>浓度 → 结合概率</h4>
+    <p>每移动一步后，对吸附距离内的每个候选伙伴计算事件概率：<code>p = 1 − e^(−λ)</code>，其中 <code>λ = k · 浓度A · 浓度B / 基准浓度²</code>。<code>k</code> 为吸附速率常数（默认 1，<code>设互作速率(k)</code>），基准浓度默认 1（<code>设基准浓度(c)</code>），浓度默认 1。</p>
+    <ul>
+      <li><b>刚性吸附（默认 自动）：</b>当浓度都是默认 1 且速率 k 未改时，gap ≤ 吸附距离 就<b>直接结合</b>，不做随机；一旦调整了浓度或 k，就按 p 每步随机结合（p ≥ 1 时仍直接结合）。也可以显式固定：<code>设刚性吸附(真)</code> 或 <code>设刚性吸附(假)</code>。</li>
+      <li>浓度为 0 的元素不参与吸附；浓度修改后从<b>下一次移动</b>起生效，不追溯已有互作。</li>
+      <li>示例：浓度都为 1 时 λ = 1，每步结合概率约 63%；把一方浓度调到 3，λ = 3，概率约 95%；调到 0.5，概率约 39%。</li>
+      <li>完整说明可在程序里输出：<code>输出 模型说明("吸附")</code>。</li>
+    </ul>
+
+    <h4>自动吸附与解除冷却</h4>
+    <p>
+      给元素设置 <code>设元素变量(配体, "吸附距离", 40)</code> 后，它每次被
+      <code>移动 / 位移 / 随机移动 / 趋化 / 随机移动簇</code> 移动，只要表面间隙 ≤ 吸附距离（且类型、浓度允许）就会自动贴合：
+      状态变成 <code>与X互作</code>，X 是对方元素的名称；画布用虚线连线和「与X互作」标签显示互作关系。
+      整簇移动时，簇内每个成员都会继续招募附近符合条件的元素；只动自身时不会拖动已互作的伙伴。
+      <code>解除互作</code> 之后，<b>下一次移动时的吸附判定会跳过这一对（冷却 1 步）</b>，再下一次移动起才能再次吸附，避免在阈值边界来回抖动。
+    </p>
+<pre><code># 8 个受体各自独立扩散，配体向膜上受体趋化；进入吸附距离就结合
+设 受体群 = 批量圆(8, 250, 190, 16, 4, 150, 120, "绿")
+设 配体 = Pro(120, 520, 16, 16, "配体", "紫")
+设元素变量(配体, "吸附距离", 45)
+设元素变量(配体, "浓度", 3)            # 改浓度后按 p=1−e^(−λ) 随机结合
+输出 "初始状态：", 元素状态(配体)      # 游离
+重复 30 次:
+    如果 互作数(配体) == 0:
+        趋化(配体, 400, 200, 26, 0.75)  # 只移动配体自己
+    对于 受体 从 受体群:
+        随机移动(受体, 4)              # 每个受体各自独立扩散
+    等待(30)
+输出 "现在：", 元素状态(配体), "伴侣数：", 互作数(配体)
+解除互作(配体)                         # 冷却 1 步后可再次吸附
+</code></pre>
+  </section>
+
+  <!-- ================= 7 ================= -->
+  <section class="card" id="model">
+    <h2><span class="no">07</span>会算的值：内置生物模型与序列演化</h2>
+    <p class="lead2">除用循环编写差分方程外，常用生物学公式已封装为内置函数。这些函数执行单步或单次公式计算，并校验参数范围与适用前提；详细假设可通过「模型说明」查看。</p>
+
+    <h3>内置生物模型函数</h3>
+    <table>
+      <tr><th>写法</th><th>返回</th><th>参数与提示</th></tr>
+      <tr><td><code>指数增长(N0, r, t)</code><br/><span class="hint">exponentialGrowth</span></td><td><code>N0 × (1 + r)^t</code></td><td>N0 &gt; 0；r 为每代人均增长率（0.3 即每代 +30%），须满足 r ≥ −1（否则离散数量出现符号交替）；t 为非负整数，非整数向下取整</td></tr>
+      <tr><td><code>逻辑斯谛(N0, r, K, dt)</code><br/><span class="hint">logistic</span></td><td>一步更新 <code>N + r·N·(1 − N/K)·dt</code></td><td>N0 &gt; 0、K &gt; 0、r ≥ 0、dt &gt; 0；N0 &gt; K 或 r×dt &gt; 2 会给黄字警告</td></tr>
+      <tr><td><code>漂变一代(p, N)</code><br/><span class="hint">geneticDrift</span></td><td>下一代的等位基因频率 <code>二项(2N, p)/(2N)</code></td><td>p 在 [0, 1]；N 为正整数（有效种群大小，不能为 0）；N 越小随机波动越大</td></tr>
+      <tr><td><code>哈代温伯格(p)</code> 或 <code>哈代温伯格(p, q)</code><br/><span class="hint">hardyWeinberg</span></td><td>基因型频率列表 <code>[p², 2pq, q²]</code></td><td>p、q 在 [0, 1]；只给 p 时自动取 q = 1 − p；p + q 明显不等于 1 时警告并归一化</td></tr>
+      <tr><td><code>扩散(D, t)</code> 或 <code>扩散(D, t, 维数)</code><br/><span class="hint">diffusionMSD</span></td><td>均方位移 <code>2·d·D·t</code></td><td>D ≥ 0、t ≥ 0；维数 1 / 2 / 3，默认 2；其他维数警告并按二维处理</td></tr>
+      <tr><td><code>米氏方程(Vmax, Km, S)</code><br/><span class="hint">michaelisMenten</span></td><td>反应速率 <code>Vmax·S / (Km + S)</code></td><td>Vmax ≥ 0、Km &gt; 0、S ≥ 0；Km ≤ 0 会报错（分母会变成 0 或负数）</td></tr>
+      <tr><td><code>种群(N, p)</code><br/><span class="hint">population</span></td><td>种群对象</td><td>N 个二倍体个体、初始等位基因频率 p（0–1），默认 50、0.5；后续可用 <code>下一代</code> 推进</td></tr>
+      <tr><td><code>下一代(种群)</code> 或 <code>下一代(种群, s, h)</code><br/><span class="hint">nextGeneration</span></td><td>新的种群对象</td><td>先按选择系数 s、显性度 h 选择（省略则 s=0、h=0.5），再在 2N 个基因拷贝中二项抽样（漂变）；代数加 1</td></tr>
+      <tr><td><code>选择一代(p, s, h)</code><br/><span class="hint">selectionStep</span></td><td>选择后的频率</td><td>确定性选择：w(AA)=1、w(Aa)=1+h·s、w(aa)=1+s；s 为负表示选择不利于 a，h=0 隐性、h=0.5 加性、h=1 显性</td></tr>
+      <tr><td><code>适合度(基因型, s, h)</code><br/><span class="hint">fitness</span></td><td>相对适合度</td><td>基因型写 AA / Aa / aa；也可传字典：<code>适合度("Aa", 字典("AA", 1, "Aa", 0.9, "aa", 0.8))</code></td></tr>
+      <tr><td><code>种群频率(种群)</code>、<code>种群大小(种群)</code></td><td>数字</td><td>读取种群对象的当前频率 / 个体数 N</td></tr>
+      <tr><td><code>基因型频率(p)</code> 或 <code>基因型频率(种群)</code></td><td><code>[p², 2pq, q²]</code></td><td>Hardy–Weinberg 基因型频率；<code>哈代温伯格</code> 的同义入口</td></tr>
+      <tr><td><code>随机事件(事件名列表, 速率列表)</code><br/><span class="hint">randomEvent</span></td><td>抽中的事件名</td><td>竞争事件：按速率加权抽一个事件；也支持 <code>随机事件("结合", r1, "解离", r2)</code>。配 <code>指数(总速率)</code> 得到等待时间，可做 Gillespie 式模拟</td></tr>
+    </table>
+<pre><code>设 N = 指数增长(10, 0.3, 5)          # 约 37.1
+设 p1 = 漂变一代(0.5, 20)             # 一个小种群一代之后的频率
+设 基因型 = 哈代温伯格(0.6)            # [0.36, 0.48, 0.16]
+输出 "20 代后均方位移", 扩散(0.5, 20, 2)
+输出 "当前速率", 米氏方程(30, 100, 20)  # 5
+输出 模型说明("遗传漂变")
+
+# 选择 + 漂变：每代推进一个种群对象
+设 群体 = 种群(25, 0.2)
+重复 30 次:
+    设 群体 = 下一代(群体, -0.2, 0.5)
+输出 "第 30 代频率", 四舍五入(种群频率(群体), 3)
+</code></pre>
+    <div class="tip">
+      <b>参数错误会直接标明原因。</b>概率类参数（<code>概率</code>、<code>二项</code>、<code>几何</code>、<code>漂变一代</code>、<code>哈代温伯格</code>）必须在 0 到 1 之间；写成 <code>概率(30)</code> 会提示「概率应在 0 到 1 之间……应改为 概率(0.3)」并给定位按钮。
+      <b>模型说明</b>可用模型名或函数名查询（<code>模型说明("JC69")</code>、<code>模型说明(JC69距离)</code>）；写错名字会列出可用模型清单。参数单位以模型说明中的「参数及其单位」为准，例如 <code>突变</code> 的速率是「每位点每单位时间的期望替换数」。
+    </div>
+
+    <h3>序列：生成、比较与替换模型</h3>
+    <table>
+      <tr><th>写法</th><th>作用</th></tr>
+      <tr><td><code>随机DNA(100)</code> / <code>随机RNA(100)</code></td><td>等概率生成 A / C / G / T 或 A / C / G / U</td></tr>
+      <tr><td><code>随机序列(20, "01")</code></td><td>从指定字符集生成序列，也能做 0/1 性状</td></tr>
+      <tr><td><code>输入文本("输入 DNA：", "ACGT")</code></td><td>运行时粘贴自己的序列；空白会自动忽略</td></tr>
+      <tr><td><code>GC含量(序列)</code>、<code>碱基计数(序列, "A")</code></td><td>计算 GC 比例或某种碱基的数量</td></tr>
+      <tr><td><code>反向互补(序列)</code></td><td>得到反向互补序列，保留大小写；RNA 使用 U</td></tr>
+      <tr><td><code>切片(序列, 起, 止)</code></td><td>取下标 [起, 止) 的子串（从 0 起）</td></tr>
+    </table>
+    <div class="warn">
+      <b>比较前会检查长度。</b>所有序列比较函数（<code>差异数 / 差异率 / 转换数 / 颠换数 / 替换统计 / 差异标记</code>）
+      都要求两条<b>等长序列</b>——本语言不做自动比对，也不处理插入 / 缺失。长度不等时会报「第 N 行：两条序列长度不一致」并列出当前长度，
+      提示先用 <code>切片(...)</code> 截到相同长度，而不是静默截断。
+    </div>
+    <div class="warn">
+      <b>序列参数也会检查。</b><code>随机DNA(-5)</code>、<code>突变(序列, -1, …)</code> 这类负数会直接报错并说明「负时间没有生物学意义」；
+      序列里混入非 A/C/G/T/U 字符会黄字列出具体字符，提示它们会被忽略或原样保留，可能让 GC 含量、差异率偏低；
+      <code>突变</code> 的速率大于 2 时会提示序列很快饱和；K80 的 κ 必须大于 0；<code>JC69距离(p)</code> 要求 p 在 0–1 之间，传成「差异数」而不是「差异率」会被拦下。
+    </div>
+
+    <h3>突变与比较：表观差异与校正距离</h3>
+<pre><code>设 祖先 = 随机DNA(500)
+设 时间 = 2
+设 速率 = 0.08
+设 左支 = 突变(祖先, 时间, "JC69", 速率)
+设 右支 = 突变(祖先, 时间, "JC69", 速率)
+设 子代2 = 突变(祖先, 时间, "K80", 速率, 4)
+</code></pre>
+    <p>
+      <b>速率</b>指每个位点、每单位时间的期望替换数，<b>时间 × 速率</b>就是这一支的分支距离。时间单位可用代、年或步，同一模型内须保持一致。
+      K80 最后的可选参数是 κ（转换 / 颠换速率比），不写时默认为 2。突变按连续时间马尔可夫模型逐位模拟，允许多次命中和回复突变，不是简单地「每位最多改一次」；非 A/C/G/T/U 字符（如 N 和缺口）原样保留。
+    </p>
+    <table>
+      <tr><th>写法</th><th>得到什么</th></tr>
+      <tr><td><code>差异数(左, 右)</code> / <code>替换数(...)</code> / <code>hamming(...)</code></td><td>不同位点的个数；三者完全等价（<code>替换数</code>、<code>hamming</code> 是别名）</td></tr>
+      <tr><td><code>差异率(左, 右)</code> / <code>替换率(...)</code> / <code>pDistance(...)</code></td><td>p = 不同位点数 / 序列长度；后两个是别名</td></tr>
+      <tr><td><code>差异标记(参考序列, 序列)</code></td><td>逐位比对：相同写 <code>.</code>，不同写 <code>^</code>，与序列等长，便于上下对齐看出差异位置</td></tr>
+      <tr><td><code>转换数(...)</code>、<code>颠换数(...)</code></td><td>分别统计转换与颠换（等于 <code>替换统计(...)[2] * 长度</code> 等；完整统计优先用 <code>替换统计</code>）</td></tr>
+      <tr><td><code>替换统计(左, 右)</code></td><td>一次性返回列表 <code>[差异数, 总差异率 p, 转换率 P, 颠换率 Q]</code></td></tr>
+      <tr><td><code>JC69差异(d)</code> / <code>JC69距离(p)</code></td><td>理论差异率 <code>0.75 × (1 − exp(−4d/3))</code> / 校正距离 <code>−0.75 × ln(1 − 4p/3)</code></td></tr>
+      <tr><td><code>K80转换(d, κ)</code>、<code>K80颠换(d, κ)</code></td><td>K80 在总距离 d 下的理论 P 与 Q</td></tr>
+      <tr><td><code>K80距离(P, Q)</code></td><td>用观测转换率 P、颠换率 Q 估计 K80 距离</td></tr>
+    </table>
+    <div class="warn">
+      <b>距离必须写成双支总和。</b>左右两支都演化了时间 t、速率都是 μ，则比较左右支时 <code>d = 2 * μ * t</code>；若比较祖先和单个子代，才是 <code>d = μ * t</code>。
+      当 JC69 的 p ≥ 0.75，或 K80 超出可校正范围时，距离返回 ∞，表示序列差异已经饱和，无法得到有限估计。
+      即使 p 还没到 0.75，只要非常接近（例如 0.749），校正距离也会因为 <code>−0.75 × ln(1 − 4p/3)</code> 接近极点而对抽样噪声极其敏感：p 的千分之几波动会被放大成距离的巨大抖动，所以饱和区只能说明“距离很远”，不能用来精确估计距离。
+    </div>
+<pre><code>种子(2026)
+设 祖先 = 随机DNA(500)
+设 时间 = 2
+设 速率 = 0.08
+设 左支 = 突变(祖先, 时间, "JC69", 速率)
+设 右支 = 突变(祖先, 时间, "JC69", 速率)
+设 p = 差异率(左支, 右支)
+
+输出 "表观替换数", 差异数(左支, 右支)
+输出 "观测 p", p
+输出 "理论 p", JC69差异(2 * 速率 * 时间)
+输出 "校正距离", JC69距离(p)
+输出 "真实双支距离", 2 * 速率 * 时间
+输出 "左支与祖先的差异标记", 差异标记(祖先, 左支)
+</code></pre>
+    <p>
+      单次实验会随机波动。把「生成左右支并计算 p」放进内层重复、对外层多个时间点求平均，就能看到观测值围绕理论曲线波动。
+      范例「演化 · 双分支突变与 JC69 校正」每隔 8 个时间点还会打印祖先 A、左支 L、右支 R 同一段 40 位序列，并用 <code>.</code>（相同）和 <code>^</code>（不同）逐位标出差异，同时显示这一对子代与祖先、两支彼此之间的差异位数。
+    </p>
+    <div class="tip">
+      <b>如何检验模型？</b>模拟数据与生成它们的模型一致，只能验证实现、统计趋势和估计方法是否符合预期，不能反过来证明真实生物一定服从该模型。真实序列还可能涉及插入缺失、碱基频率不均、位点速率差异与选择压力。
+    </div>
+    <p class="hint">
+      <b>当前语法覆盖到哪里？</b>变量 / 方程 / 随机事件 / 循环更新 / 图形 / 曲线 / 重复实验 / 描述统计 / 存档已形成闭环；序列覆盖生成、切片、查找替换、遍历、突变、比较、距离校正与组成统计；行为覆盖随机游走、距离与范围判定、有偏移动与竞争事件抽样；群体提供 种群 / 下一代 / 选择一代 / 适合度。
+      它是轻量教学语言，<b>不内置自动序列比对、插入缺失模型、系统发育树、密码子模型、大规模矩阵运算、路径规划或强化学习</b>。
+    </p>
+  </section>
+
+  <!-- ================= 8 ================= -->
+  <section class="card" id="chart">
+    <h2><span class="no">08</span>会看的值：曲线、图表与统计拟合</h2>
+    <ol>
+      <li>在左侧「监控变量」里加上变量名并给初值（如 <code>时间 = 0</code>）。</li>
+      <li>跑程序，右上角小窗实时刷新这些变量的当前值。</li>
+      <li>图像实验室点右侧竖排的「趋势图表」；数据实验室的图本来就在右边。</li>
+    </ol>
+
+    <table>
+      <tr><th>控件</th><th>作用</th></tr>
+      <tr><td><b>原值 / 归一</b></td><td>原值按真实数值画；归一把每条线各自缩放到 0–100%，适合比较形状</td></tr>
+      <tr><td><b>X 变量</b></td><td>可选「采样点」或任意监控变量。未手动指定时，若存在「时间、世代、轮数、底物、配体浓度、步数」（含命名采样动态创建的曲线），自动优先选作横轴；手动指定后不自动更改；作为 X 的变量不再重复画成 Y 曲线</td></tr>
+      <tr><td><b>X / Y 变换</b></td><td>分别选择 <code>原值</code>、<code>log10</code>、<code>ln</code> 或 <code>1/x</code>（Y 轴显示为 <code>1/y</code>）。两个轴互不影响</td></tr>
+      <tr><td><b>双指缩放 / 圈选放大</b></td><td>触屏用两根手指捏合 / 张开缩放横轴（以两指中点为中心），放大后单指左右拖动平移；鼠标在绘图区按住拖动、<b>触控笔可在整个图表小框（含标题栏、坐标轴栏、绘图区、图例）内起笔</b>画虚线圈选线，松开后放大到圈选范围，滚轮也能缩放。点「↺ 复位缩放」或双击空白处恢复（双击已选标识处只取消选择）</td></tr>
+      <tr><td><b>点击读坐标 / 取消与长按移动</b></td><td>在绘图区点一下，吸附到最近采样点，画出竖虚线与各曲线的圆点，并弹出该处 <b>X 值</b>与<b>每条曲线的 Y 值</b>（原始数值，不做对数变换）。<b>再点一次已选中的竖线 / 点附近</b>会取消选择、去掉全部读数标识；第二次按住（长按）已选标识附近后，选择点 / 竖线会自动移到手指处，并随手指继续拖动，始终吸附最近采样点</td></tr>
+    </table>
+    <div class="warn">
+      <b>坐标变换的定义域：</b><code>log10</code> 和 <code>ln</code> 只接受大于 0 的值；倒数变换不接受 0。不合法的点会被跳过并断开折线，不会被偷偷改成 0；整幅图都没有合法点时，画布会明确提示原因。坐标数字显示的是变换后的数值。
+    </div>
+    <div class="tip">
+      <b>采样规则：</b>默认只在每一轮<b>最外层循环完整结束后</b>记录一次；没有循环的程序在运行结束时记录一次。想在循环内部手动打点，就在任意位置写 <code>采样()</code>；<b>推荐写成 <code>采样("名称", 值, "名称2", 值2, …)</code></b>——不依赖监控变量也能直接把指定名称的曲线写进趋势图，同一轮里写多个键名就是同一采样槽的多条曲线；未写名字的监控变量仍按默认规则自动采样，同名不会重复画。范例 01–14 都在循环里用命名采样逐代记录模拟值与理论线。每条曲线最多保留最近 5000 个点。
+    </div>
+    <div class="tip">
+      <b>变量监控栏：</b>固定在右上角、不会遮住编辑器，也不能拖出趋势图；点标题栏的 <code>×</code> 可以关闭，再用输出面板标题栏的「变量窗」重新显示。
+    </div>
+
+    <h3>更多图形：直方、柱状、散点、误差带与双 Y 轴</h3>
+    <table>
+      <tr><th>想画什么</th><th>写法</th><th>说明</th></tr>
+      <tr><td><b>直方图</b></td><td><code>设 频数 = 直方(数据, 分箱数)</code></td><td>看分布形状（钟形、偏态、双峰）；返回每一箱频数列表；不写分箱数自动用 Sturges 规则</td></tr>
+      <tr><td><b>柱状图</b></td><td><code>柱状图(标签列表, 数值列表, "标题")</code></td><td>比较几个类别的数值</td></tr>
+      <tr><td><b>散点图</b></td><td><code>散点(x列表, y列表, "名称", "横轴名", "纵轴名")</code></td><td>看两个变量的相关性；也支持直接传 <code>[[x,y], …]</code> 点列表</td></tr>
+      <tr><td><b>相图</b></td><td><code>相图(x列表, y列表, "捕食者-猎物", "猎物", "捕食者")</code></td><td>散点 + 连线，适合捕食者—猎物等相位轨迹</td></tr>
+      <tr><td><b>均值 ± SD 阴影带</b></td><td><code>误差带("均值", 均值, 标准差)</code></td><td>在循环里每次采样调用一次：中心虚线、上下 ±SD 半透明带；配合 <code>平均值()</code>、<code>标准差()</code> 使用</td></tr>
+      <tr><td><b>双 Y 轴</b></td><td><code>右轴("变量名")</code></td><td>把某个监控变量放到右侧 Y 轴，蓝色刻度、图例标「右」；可多次调用</td></tr>
+    </table>
+    <p class="hint">直方图、柱状图、散点图会替代当前折线图显示；重新运行或切换 X 变量前自动清空。图像实验室点输出面板右上角「关闭画布」可只看趋势图，再点「显示画布」恢复；关闭画布不会停止程序或丢失采样数据。</p>
+
+    <h3>统计处理：有限形式拟合与可选方差</h3>
+    <p>跑完带监控变量的模拟后，点<b>趋势图一侧的「统计拟合」</b>（数据实验室在趋势图标题栏；图像实验室画布打开时在右侧「趋势图表」浮窗标题栏；画布关闭后回到趋势图标题栏），读取当前趋势图采样点，在几种<b>有限形式</b>里选一个做最小二乘拟合：</p>
+    <table>
+      <tr><th>拟合形式</th><th>公式</th><th>常见用途</th></tr>
+      <tr><td>线性</td><td><code>y = a + b·x</code></td><td>等速过程、对照理论直线</td></tr>
+      <tr><td>指数衰减</td><td><code>y = a·e^(−k·x)</code></td><td>放射性衰减、药物清除</td></tr>
+      <tr><td>指数增长</td><td><code>y = a·e^(k·x)</code></td><td>早期种群增长、指数扩增</td></tr>
+      <tr><td>逻辑斯谛</td><td><code>y = L / (1 + e^(−k(x−x0)))</code></td><td>S 形增长、饱和曲线</td></tr>
+      <tr><td>米氏方程</td><td><code>y = Vmax·x / (Km + x)</code></td><td>酶促反应速率—底物浓度</td></tr>
+      <tr><td>幂律</td><td><code>y = a·x^b</code></td><td>异速生长、幂律缩放（要求 x、y &gt; 0）</td></tr>
+    </table>
+    <p>面板会列出拟合方程、参数估计、<code>R²</code>、RMSE、MAE，并画出散点与拟合曲线。勾选「计算方差」还会给出 Y 的均值、样本方差 <code>s²</code>、标准差、标准误、残差方差与方差解释率；X 轴默认用当前横轴，也可在弹窗顶部切换。</p>
+    <div class="warn">
+      <b>拟合不是证明：</b>只有有限的几种函数形式可选；R² 高只表示曲线贴近这批数据，不表示模型假设成立。选错形式时残差会出现系统性弯曲；随机模拟本身带误差，参数估计也会随每次运行波动。
+    </div>
+  </section>
+
+  <!-- ================= 9 ================= -->
+  <section class="card" id="save">
+    <h2><span class="no">09</span>存档与导出：<code>.deer</code>、CSV 与 PNG</h2>
+    <p>顶栏的<b>软盘</b>是保存，<b>文件夹</b>是导入，存档后缀 <code>.deer</code>，格式规范为 <b>DeerLab 1</b>。保存时会弹出小窗，勾选要写入文件头的字段（模式、监控变量、标题、模型、随机种子、语言、创建版本、备注），默认只勾选「模式」与「监控变量」，下方实时预览文件头。</p>
+<pre><code>#!deerlab 1
+#!created: DeerLab 3.6
+#!language: zh
+#!mode: data
+#!title: 小种群中的遗传漂变
+#!model: genetic_drift
+#!vars: 世代=0|小频率=0.5
+#!seed: 20261217
+#!note: 课堂演示用，改 N 观察波动
+
+（下面就是你写的代码）
+</code></pre>
+    <table>
+      <tr><th>字段</th><th>要求</th><th>含义与默认</th></tr>
+      <tr><td><code>#!deerlab 1</code></td><td><b>必填</b></td><td>格式主版本号；<code>#!deerlab: 1</code> 也识别；保存时总写在第一行</td></tr>
+      <tr><td><code>#!language:</code> / <code>#!title:</code> / <code>#!model:</code> / <code>#!note:</code></td><td>可选</td><td>语言（默认 zh）、标题、模型标识、一行备注（导入时打印到控制台）</td></tr>
+      <tr><td><code>#!mode:</code></td><td>可选</td><td><code>image</code> / <code>data</code>；缺失时保持当前实验室不变（旧 <code>free</code> 按 <code>image</code> 处理）</td></tr>
+      <tr><td><code>#!vars:</code></td><td>可选</td><td>变量面板初值，<code>名称=数值</code> 用 <code>|</code> 分隔（旧文件的逗号也兼容）</td></tr>
+      <tr><td><code>#!seed:</code> / <code>#!created:</code></td><td>可选</td><td>记录保存时最近一次运行的随机种子（导入时只提示，不自动生效；要复现请自己写 <code>种子(N)</code>）/ 创建版本</td></tr>
+    </table>
+    <p><b>兼容与异常：</b>只有文件头的极简文件照常导入并保持当前实验室；纯代码文件（<code>.txt</code> 也行）会提示「未检测到 #!deerlab 文件头，已按纯代码导入」；旧版 <code>#!biolab 1</code> / <code>.bio</code> 自动兼容；主版本高于 1 或版本更高时给出警告但仍尽力导入；不认识的字段原样保留；<code>.deer</code> 只保存「文件头 + 代码」，不内嵌曲线数据、图片或日志。</p>
+    <p><b>导出数据与图片：</b>顶栏<b>下载图标（↓）</b>把当前曲线导出为 <code>.csv</code>（每行一个采样点、每列一个监控变量，原始数值，带 BOM，Excel 打开中文不乱码）；<b>图片图标（PNG）</b>一键把当前画布或趋势图导出为 <code>.png</code>，与 CSV 下载按钮并排。</p>
+  </section>
+
+  <!-- ================= 10 ================= -->
+  <section class="card" id="err">
+    <h2><span class="no">10</span>报错怎么读，以及常见疑问</h2>
+
+    <h3>结构化中文报错：四段式，带一键定位代码行</h3>
+    <p>红字错误和黄字警告都会显示成一张卡片，固定包含四部分：</p>
+    <ol>
+      <li><b>第 N 行：出了什么问题</b>——例如「第 3 行：如果 x &gt; 0 后面缺少冒号」。</li>
+      <li><b>说明</b>——你写了什么、为什么不对、会造成什么生物学或计算后果；变量 / 函数名拼错时会提示「是否应写为 ……？」。</li>
+      <li><b>改成：</b>——直接给出可以照抄的正确写法。</li>
+      <li><b>定位到第 N 行</b>——点击按钮后，编辑器自动跳转至该行并高亮，同时将光标移至该行并选中整行内容，此时按退格或删除仅清除该行。DeerLab <b>不会自动修改代码</b>，修正后需手动重新运行。</li>
+    </ol>
+    <table>
+      <tr><th>输入写法</th><th>诊断说明</th><th>修改建议</th></tr>
+      <tr><td><code>如果 x &gt; 0</code>（漏冒号）</td><td>第 N 行：如果 x &gt; 0 后面缺少冒号；这类语句末尾需要加 <code>:</code></td><td>行末补 <code>:</code></td></tr>
+      <tr><td>缩进不是 4 的倍数 / 该缩进没缩进</td><td>缩进不一致；说明这一行应比上一层多 4 个空格，或回到上一层</td><td>改为正确空格数</td></tr>
+      <tr><td><code>输出 时问</code>（没定义变量）</td><td>未找到变量「时问」：使用了未定义的变量（详情提示「是否指 时间」或按 0 处理）</td><td>改成「时间」；没有相似名时给出 <code>设 时问 = 0</code></td></tr>
+      <tr><td><code>输出 "abc</code>（引号没闭合）</td><td>字符串缺少结束引号；后面的代码会被当成字符串</td><td>行末补引号</td></tr>
+      <tr><td><code>圆(500, 250, 70</code>（括号没闭合）</td><td>括号没有闭合；左圆括号 <code>(</code> 没有配对</td><td>行末补 <code>)</code></td></tr>
+      <tr><td><code>圆(500, 250)</code>（参数不够）</td><td>圆 的参数不足：至少 3 个参数：横坐标、纵坐标、半径；当前只给了 2 个</td><td>给出示例 <code>圆(500, 300, 30)</code></td></tr>
+      <tr><td><code>概率(30)</code></td><td>概率越界：必须在 0 到 1 之间；<code>概率(30)</code> 应改为 <code>概率(0.3)</code>（30 看起来像百分数）</td><td>把 30 改成 0.3</td></tr>
+      <tr><td><code>差异数("ACGTAC", "ACGT")</code></td><td>第 N 行：两条序列长度不一致；当前长度分别为 6 和 4，本语言不做比对、不处理插入 / 缺失</td><td>先用 <code>切片(...)</code> 截到相同长度</td></tr>
+    </table>
+    <div class="tip"><b>多个错误会一次全部列出来。</b>运行前的静态体检（漏冒号、缩进、括号 / 引号、只剩关键词、循环过大）会先把问题都列成卡片并拦住运行，点卡片上的「定位到第 N 行」可逐个跳过去。DeerLab 只提示、不自动改代码。</div>
+
+    <h3>参数合法性检查：不只会报错，还解释生物学后果</h3>
+    <table>
+      <tr><th>检查对象</th><th>不允许的写法 / 提示</th></tr>
+      <tr><td>概率</td><td><code>概率</code>、<code>二项</code>、<code>几何</code>、<code>漂变一代</code>、<code>哈代温伯格</code> 的概率必须在 0–1；<code>几何(0)</code> 这类永远无法成功的概率会被拦下</td></tr>
+      <tr><td>种群数量</td><td><code>指数增长(0, …)</code>、<code>逻辑斯谛(0, …)</code>：初始种群为 0，种群增长模型将失去生物学意义；<code>逻辑斯谛</code> 的 K &gt; 0、r 不能为负、dt &gt; 0；<code>漂变一代(p, 0)</code> 不合法；N0 &gt; K 或 r×dt &gt; 2 给黄字警告</td></tr>
+      <tr><td>循环次数与时间</td><td>静态阶段拦截超过 100 万次的 <code>重复</code>；运行时超过 30 万次截断并警告，<code>当</code> 超过 20 万轮强制停止；<code>指数增长</code> / <code>扩散</code> / <code>突变</code> 的时间不能为负数</td></tr>
+      <tr><td>序列长度与字符</td><td>随机序列长度必须是非负整数；非 A/C/G/T/U 字符会黄字列出；<code>取()</code> 下标越界会提示合法范围</td></tr>
+      <tr><td>替换率、分布参数、浓度</td><td><code>突变</code> 速率 &lt; 0 报错、&gt; 2 警告很快饱和；K80 的 κ &gt; 0；正态标准差 σ &lt; 0 报错、σ = 0 警告退化为常数；指数速率 λ ≤ 0 报错；泊松 λ &lt; 0 报错；米氏 Vmax ≥ 0、Km &gt; 0、S ≥ 0；吸附距离、浓度负数按 0 处理</td></tr>
+    </table>
+
+    <h3>黄字警告会提醒哪些「静默失败」</h3>
+    <table>
+      <tr><th>警告内容</th><th>含义与处理</th></tr>
+      <tr><td>未找到变量「时问」，已按 0 处理；是不是想写「时间」？</td><td>变量名拼错或忘了 <code>设</code>；程序按 0 继续，但已在第 N 行标出</td></tr>
+      <tr><td>不认识的颜色「紫紫」，已改用默认棕色</td><td>颜色名写错；会列出全部可用中文色名和 <code>#rrggbb</code> 写法</td></tr>
+      <tr><td>当前是数据实验室，画布图形不会显示</td><td>在数据实验室调用了 <code>圆 / Pro / DNA</code> 等；切到图像实验室即可看到</td></tr>
+      <tr><td>监控变量「时问」没有出现在代码里</td><td>面板里的变量名拼错，曲线会一直停在初值；会给出最接近的变量名</td></tr>
+      <tr><td><code>添加()</code> 的返回值被丢弃了……</td><td><code>添加 / 替换 / 分割 / 切片 / 拼接 / 洗牌 / 抽样</code> 都返回新值、不改原参数；改成 <code>设 列表 = 添加(列表, 新值)</code></td></tr>
+      <tr><td>互作数已达上限 8：不再新增互作 / 该元素当前没有互作 / 吸附距离不能为负 / 浓度不能为负</td><td>单元素最多 8 个互作；吸附距离、浓度负数按 0 处理（0 表示不吸附 / 不参与）</td></tr>
+      <tr><td>DNA / RNA 的半径不影响吸附 / 随机移动 的步长必须为正</td><td>给核酸写半径只改长度；负步长按绝对值处理并提示</td></tr>
+      <tr><td>互作后仍可用 随机移动 单独移动某个成员……</td><td><code>随机移动</code> 默认只动自己；整簇搬运用 <code>移动 / 位移 / 随机移动簇</code></td></tr>
+    </table>
+    <div class="tip"><b>编辑器里的淡竖线：</b>每级 4 个空格缩进处会画一条很淡的辅助线。同一类警告只提示一次，一次运行最多 30 条；警告不计入错误，也不改变计算结果。</div>
+
+    <h3>不报错但结果不对 / 常见问题</h3>
+    <table>
+      <tr><th>现象</th><th>多半是</th></tr>
+      <tr><td>曲线是平的</td><td>变量名和面板里不一致（会出黄字警告）；或循环里忘了改它</td></tr>
+      <tr><td>图形跑到画布外</td><td>y 写成负数了，记住 y 是往下变大</td></tr>
+      <tr><td>只有第一行生效</td><td>缩进没对齐，后面几行被当成了上一行的子块</td></tr>
+      <tr><td>程序卡住不动</td><td>死循环（<code>当 真:</code> 里没有跳出），点停止，检查有没有让条件变化</td></tr>
+      <tr><td>绘图时画布空白</td><td>当前可能处于数据实验室，该模式不显示画布</td></tr>
+    </table>
+    <p><b>能否导入外部数据？</b>可以，用 <code>输入表格("粘贴 CSV：")</code> 或 <code>解析表格("1,2\n3,4")</code>，返回二维列表，再用 <code>取(表, 行, 列)</code> 读单元格，全程不联网。</p>
+    <p><b>能不能自己加函数？</b>能，<code>定义</code> 就是干这个的；画图函数也可以自定义，见第 6 节「自定义图案」。</p>
+    <p><b>程序能跑多快？</b>最多 30 万轮循环，每条曲线保留最近 5000 个采样点；跑太久就调速度或减少轮数。</p>
+  </section>
+
+  <!-- ================= 11 ================= -->
+  <section class="card" id="ref">
+    <h2><span class="no">11</span>函数全表：按用途六类索引</h2>
+    <p class="lead2">每个函数都给出中文写法（参数示例）、英文别名与作用 / 参数提示；按「数学 / 随机 / 序列 / 画布 / 生物模型 / 数据分析」六类排列。语法关键字见第 3、4 节，输入与状态函数放在数据分析末尾。</p>
+        <h3>数学（16 个）</h3>
+    <p class="hint">数与公式</p>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>函数 / 写法</th><th>参数示例</th><th>作用与参数提示</th></tr>
+      <tr><td><b>四舍五入（保留小数）</b></td><td><code>四舍五入(3.14159, 2)</code></td><td><span class="hint">round</span> <br/>保留指定小数位（第二个参数可省略）；别名 保留小数</td></tr>
+      <tr><td><b>取整</b></td><td><code>取整(3.7)</code></td><td><span class="hint">floor</span> <br/>向下取整</td></tr>
+      <tr><td><b>向上取整</b></td><td><code>向上取整(3.2)</code></td><td><span class="hint">ceil</span> <br/>向上取整</td></tr>
+      <tr><td><b>绝对值</b></td><td><code>绝对值(-3)</code></td><td><span class="hint">abs</span> <br/>绝对值</td></tr>
+      <tr><td><b>最小</b></td><td><code>最小(2, 5)</code></td><td>取最小值<br/><span class='hint'>也接收列表：最小(列表)</span></td></tr>
+      <tr><td><b>最大</b></td><td><code>最大(2, 5)</code></td><td>取最大值<br/><span class='hint'>也接收列表：最大(列表)</span></td></tr>
+      <tr><td><b>幂</b></td><td><code>幂(2, 3)</code></td><td><span class="hint">pow</span> <br/>a 的 b 次方，也可写 a ^ b</td></tr>
+      <tr><td><b>平方根</b></td><td><code>平方根(4)</code></td><td><span class="hint">sqrt</span> <br/>平方根</td></tr>
+      <tr><td><b>限幅</b></td><td><code>限幅(x, 0, 1)</code></td><td>把数值限制在 [a, b]</td></tr>
+      <tr><td><b>取模</b></td><td><code>取模(7, 3)</code></td><td>取余数，也可写 a % b</td></tr>
+      <tr><td><b>sin</b></td><td><code>sin(a)</code></td><td>正弦（弧度）</td></tr>
+      <tr><td><b>cos</b></td><td><code>cos(a)</code></td><td>余弦（弧度）</td></tr>
+      <tr><td><b>tan</b></td><td><code>tan(a)</code></td><td>正切（弧度）</td></tr>
+      <tr><td><b>exp</b></td><td><code>exp(1)</code></td><td>e 的 x 次方</td></tr>
+      <tr><td><b>ln</b></td><td><code>ln(x)</code></td><td>自然对数</td></tr>
+      <tr><td><b>log</b></td><td><code>log(x)</code></td><td>同 ln，自然对数</td></tr>
+    </table>
+    </div>
+
+    <h3>随机（16 个）</h3>
+    <p class="hint">随机数、分布抽样、列表抽样与种子</p>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>函数 / 写法</th><th>参数示例</th><th>作用与参数提示</th></tr>
+      <tr><td><b>随机</b></td><td><code>随机()</code></td><td><span class="hint">random</span> <br/>0 到 1 的随机小数<br/><span class='hint'>0 ≤ 随机() &lt; 1；用 随机() &lt; p 可实现任意概率</span></td></tr>
+      <tr><td><b>随机数（均匀）</b></td><td><code>随机数(0, 1)</code></td><td><span class="hint">uniform</span> <br/>[a,b) 内均匀随机小数；别名 均匀<br/><span class='hint'>区间 [a, b) 内均匀小数；别名 均匀</span></td></tr>
+      <tr><td><b>随机整数</b></td><td><code>随机整数(1, 6)</code></td><td><span class="hint">randint</span> <br/>含两端的随机整数<br/><span class='hint'>含两端整数</span></td></tr>
+      <tr><td><b>概率（伯努利）</b></td><td><code>概率(0.5)</code></td><td><span class="hint">bernoulli</span> <br/>以概率 p 返回真；别名 伯努利<br/><span class='hint'>p 必须在 0–1；别名 伯努利</span></td></tr>
+      <tr><td><b>二项</b></td><td><code>二项(20, 0.3)</code></td><td><span class="hint">binomial</span> <br/>n 次试验的成功次数<br/><span class='hint'>n 为试验次数（≥ 0 整数），p 必须在 0–1；n ≤ 100000 时逐次精确抽样，仅超大 n 且均值远离边界时用正态近似</span></td></tr>
+      <tr><td><b>泊松</b></td><td><code>泊松(3)</code></td><td><span class="hint">poisson</span> <br/>均值 λ 的泊松随机数<br/><span class='hint'>λ 必须 ≥ 0；λ &lt; 10 用 Knuth 精确抽样，λ ≥ 10 用 PTRS 精确拒绝采样</span></td></tr>
+      <tr><td><b>正态</b></td><td><code>正态(0, 1)</code></td><td><span class="hint">normal</span> <br/>均值 m、标准差 s<br/><span class='hint'>标准差 σ 不能为负；σ = 0 会警告退化为常数</span></td></tr>
+      <tr><td><b>指数</b></td><td><code>指数(1)</code></td><td>均值 1/λ 的指数随机数<br/><span class='hint'>速率 λ 必须 &gt; 0；均值 1/λ</span></td></tr>
+      <tr><td><b>几何</b></td><td><code>几何(0.5)</code></td><td>成功概率 p 的等待次数<br/><span class='hint'>成功概率 p 在 (0, 1]；均值 1/p；永远无法成功的 p = 0 会被拦下</span></td></tr>
+      <tr><td><b>选择（随机选择）</b></td><td><code>选择(列表)</code></td><td><span class="hint">choice</span> <br/>从列表中随机取一个<br/><span class='hint'>等概率挑一个</span></td></tr>
+      <tr><td><b>加权选择</b></td><td><code>加权选择(列表, 权重)</code></td><td>按权重从列表抽取<br/><span class='hint'>权重列表与元素列表等长</span></td></tr>
+      <tr><td><b>随机事件</b></td><td><code>随机事件(列表("结合", "解离"), 列表(0.6, 0.4))</code></td><td><span class="hint">randomEvent</span> <br/>按速率加权抽取一个事件名（竞争事件）<br/><span class='hint'>事件名与速率等长；配 指数(总速率) 得到等待时间，可做 Gillespie 模拟</span></td></tr>
+      <tr><td><b>洗牌</b></td><td><code>洗牌(列表)</code></td><td><span class="hint">shuffle</span> <br/>打乱列表的副本<br/><span class='hint'>返回打乱后的新列表，原列表不变</span></td></tr>
+      <tr><td><b>抽样</b></td><td><code>抽样(列表, 3)</code></td><td><span class="hint">sample</span> <br/>不放回抽取 k 个<br/><span class='hint'>不放回抽 k 个；原列表不变</span></td></tr>
+      <tr><td><b>重抽样</b></td><td><code>重抽样(列表, 3)</code></td><td><span class="hint">resample</span> <br/>有放回抽取 k 个<br/><span class='hint'>有放回抽 k 个，适合 bootstrap 与群体抽样</span></td></tr>
+      <tr><td><b>种子</b></td><td><code>种子(42)</code></td><td><span class="hint">seed</span> <br/>固定随机种子，复现结果<br/><span class='hint'>固定所有内置随机源；不写则每次换新种子并显示本次种子</span></td></tr>
+    </table>
+    </div>
+
+    <h3>序列（18 个）</h3>
+    <p class="hint">核酸生成、突变、比较与替换模型</p>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>函数 / 写法</th><th>参数示例</th><th>作用与参数提示</th></tr>
+      <tr><td><b>随机DNA</b></td><td><code>随机DNA(100)</code></td><td><span class="hint">randomDNA</span> <br/>生成随机 DNA 序列<br/><span class='hint'>长度必须是非负整数</span></td></tr>
+      <tr><td><b>随机RNA</b></td><td><code>随机RNA(100)</code></td><td><span class="hint">randomRNA</span> <br/>生成随机 RNA 序列<br/><span class='hint'>长度必须是非负整数</span></td></tr>
+      <tr><td><b>随机序列</b></td><td><code>随机序列(100, "ACGT")</code></td><td><span class="hint">randomSequence</span> <br/>用自定义字母表生成序列<br/><span class='hint'>从指定字符集等概率生成；长度必须是非负整数</span></td></tr>
+      <tr><td><b>突变（序列突变）</b></td><td><code>突变(序列, 1, "JC69", 0.1)</code></td><td><span class="hint">mutate</span> <br/>按 JC69 / K80 演化一段时间<br/><span class='hint'>参数 (序列, 时间, 模型, 速率[, κ])；速率按每位点每单位时间；支持 JC69 / K80；K80 的 κ 默认 2；允许多次命中与回复突变；非 A/C/G/T/U 字符原样保留</span></td></tr>
+      <tr><td><b>差异数</b></td><td><code>差异数(序列1, 序列2)</code></td><td><span class="hint">hamming</span> <br/>两个等长序列的差异位点数<br/><span class='hint'>两条序列必须等长；不做自动比对、不处理插入/缺失；长度不等会报错并提示用 切片 截齐</span></td></tr>
+      <tr><td><b>差异率（替换率）</b></td><td><code>差异率(序列1, 序列2)</code></td><td><span class="hint">pDistance</span> <br/>差异数 ÷ 序列长度<br/><span class='hint'>差异数 / 序列长度；两条序列必须等长；不做自动比对</span></td></tr>
+      <tr><td><b>差异标记</b></td><td><code>差异标记(序列1, 序列2)</code></td><td><span class="hint">diffMarks</span> <br/>逐位比对：相同为 . 不同为 ^<br/><span class='hint'>逐位比对：相同写 . 不同写 ^；两条序列必须等长</span></td></tr>
+      <tr><td><b>转换数</b></td><td><code>转换数(序列1, 序列2)</code></td><td>转换（A↔G、C↔T）位点数；两条序列必须等长；做一次完整统计优先用 替换统计</td></tr>
+      <tr><td><b>颠换数</b></td><td><code>颠换数(序列1, 序列2)</code></td><td>颠换位点数；两条序列必须等长；做一次完整统计优先用 替换统计</td></tr>
+      <tr><td><b>替换统计</b></td><td><code>替换统计(序列1, 序列2)</code></td><td>返回 [差异数, p, 转换率, 颠换率]<br/><span class='hint'>返回 [差异数, 总差异率 p, 转换率 P, 颠换率 Q]；两条序列必须等长</span></td></tr>
+      <tr><td><b>JC69差异</b></td><td><code>JC69差异(0.2)</code></td><td><span class="hint">jc69P</span> <br/>JC69 理论差异率<br/><span class='hint'>d 为总分支距离；0.75 × (1 − exp(−4d/3))</span></td></tr>
+      <tr><td><b>JC69距离</b></td><td><code>JC69距离(0.2)</code></td><td><span class="hint">jc69Distance</span> <br/>JC69 校正距离<br/><span class='hint'>p ∈ [0, 0.75)；p ≥ 0.75 返回 ∞；接近 0.75 时抽样噪声会被放大</span></td></tr>
+      <tr><td><b>K80转换</b></td><td><code>K80转换(0.2, 2)</code></td><td>K80 理论转换率<br/><span class='hint'>d 为总距离，κ 为转换/颠换速率比（默认 2）</span></td></tr>
+      <tr><td><b>K80颠换</b></td><td><code>K80颠换(0.2, 2)</code></td><td>K80 理论颠换率<br/><span class='hint'>d 为总距离，κ 为转换/颠换速率比（默认 2）</span></td></tr>
+      <tr><td><b>K80距离</b></td><td><code>K80距离(0.1, 0.05)</code></td><td><span class="hint">k80Distance</span> <br/>K80 校正距离<br/><span class='hint'>P、Q 为观测转换率与颠换率；超出可校正范围返回 ∞</span></td></tr>
+      <tr><td><b>GC含量</b></td><td><code>GC含量(序列)</code></td><td><span class="hint">gcContent</span> <br/>GC 碱基占比<br/><span class='hint'>GC 碱基数 ÷ 序列长度</span></td></tr>
+      <tr><td><b>碱基计数</b></td><td><code>碱基计数(序列, "A")</code></td><td>统计某个碱基的数量</td></tr>
+      <tr><td><b>反向互补</b></td><td><code>反向互补(序列)</code></td><td><span class="hint">reverseComplement</span> <br/>反向互补序列<br/><span class='hint'>保留大小写；RNA 使用 U</span></td></tr>
+    </table>
+    </div>
+
+    <h3>画布（35 个）</h3>
+    <p class="hint">图形元素、元素变量、互作与随机移动</p>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>函数 / 写法</th><th>参数示例</th><th>作用与参数提示</th></tr>
+      <tr><td><b>随机游走</b></td><td><code>随机游走(80, 10)</code></td><td><span class="hint">randomWalk</span> <br/>二维随机游走路径，返回 [x,y] 列表<br/><span class='hint'>二维随机游走，返回从 [0, 0] 开始的坐标列表 [[x,y], …]；每步方向 0–2π 均匀、长度固定为步长</span></td></tr>
+      <tr><td><b>随机方向</b></td><td><code>随机方向()</code></td><td><span class="hint">randomAngle</span> <br/>0 到 2π 的随机方向角<br/><span class='hint'>0 到 2π 的方向角（弧度）</span></td></tr>
+      <tr><td><b>随机移动</b></td><td><code>随机移动(元素, 10)</code></td><td><span class="hint">randomMove</span> <br/>只让该元素自己随机走一步（不带动互作簇）<br/><span class='hint'>只移动该元素自身（默认独立，不带动互作簇）；限制在画布内；步长为负给黄字提示并按绝对值处理</span></td></tr>
+      <tr><td><b>随机移动簇</b></td><td><code>随机移动簇(元素, 10)</code></td><td><span class="hint">randomMoveCluster</span> <br/>让整个互作簇一起随机走一步<br/><span class='hint'>整个互作簇一起随机走一步（整簇外接矩形回退到边界内）</span></td></tr>
+      <tr><td><b>距离</b></td><td><code>距离(元素1, 元素2)</code></td><td><span class="hint">distance</span> <br/>两点或两个元素的中心距<br/><span class='hint'>两点的直线距离；也支持 距离(元素1, 元素2)（中心距）或 距离(元素, x, y)</span></td></tr>
+      <tr><td><b>表面距离</b></td><td><code>表面距离(元素1, 元素2)</code></td><td><span class="hint">surfaceGap</span> <br/>两元素表面间隙（中心距 − 半径；DNA 按轴线投影），可为负<br/><span class='hint'>中心距 − 两半径；DNA / RNA 按轴线投影减去半宽；可为负（表示重叠）</span></td></tr>
+      <tr><td><b>在范围内（范围内）</b></td><td><code>在范围内(元素, 目标x, 目标y, 50)</code></td><td><span class="hint">inRange</span> <br/>判断点或元素是否在半径内<br/><span class='hint'>判断距离是否 ≤ 半径（含边界）；三种写法：(x,y, 圆心x,圆心y, r)、(元素, 圆心x,圆心y, r)、(元素1, 元素2, r)</span></td></tr>
+      <tr><td><b>在吸附范围内</b></td><td><code>在吸附范围内(元素1, 元素2)</code></td><td><span class="hint">inSnapRange</span> <br/>只读判定：gap ≤ 有效吸附距离（不绑定、不改状态）<br/><span class='hint'>只读判定：表面间隙 ≤ 有效吸附距离，返回真 / 假，不绑定、不改状态</span></td></tr>
+      <tr><td><b>方向</b></td><td><code>方向(x1, y1, x2, y2)</code></td><td><span class="hint">bearing</span> <br/>从点1指向点2的角度（弧度）<br/><span class='hint'>从点 1 指向点 2 的弧度角：0 向右，π/2 向下（y 轴向下）</span></td></tr>
+      <tr><td><b>趋化</b></td><td><code>趋化(元素, 目标x, 目标y, 10, 0.8)</code></td><td><span class="hint">chemotaxis</span> <br/>以偏向概率靠近目标点，否则随机走（只动自己）<br/><span class='hint'>以偏向概率朝目标走一小步，否则完全随机走；默认步长 10、偏向 0.7；只移动该元素自身；偏向为负表示背离目标（原 避害 已移除）</span></td></tr>
+      <tr><td><b>趋利避害</b></td><td><code>趋利避害(元素, 利x, 利y, 害x, 害y, 10, 0.8)</code></td><td><span class="hint">seekAvoid</span> <br/>朝利点、离害点的有偏随机游走（只动自己）<br/><span class='hint'>把指向利点的单位向量与背离害点的单位向量相加作为偏好方向；每步按偏向沿该方向走，否则随机走；只移动该元素自身</span></td></tr>
+      <tr><td><b>Pro（蛋白）</b></td><td><code>Pro(500, 300, 60, 45, "σ", "紫")</code></td><td>Pro(x, y, 长径, 短径, 标注, 颜色)；第 4 位写文字时按标注处理，短径 = 长径；参数可省略取默认值</td></tr>
+      <tr><td><b>椭圆</b></td><td><code>椭圆(500, 300, 60, 45, "σ", "紫")</code></td><td>Pro 的统一别名：椭圆(x, y, 长径, 短径, 标注, 颜色)</td></tr>
+      <tr><td><b>DNA</b></td><td><code>DNA(500, 230, 640)</code></td><td>画 DNA 双螺旋示意<br/><span class='hint'>DNA(x, y, 长度)：双链，带碱基横档；第三个参数是长度（像素）</span></td></tr>
+      <tr><td><b>RNA</b></td><td><code>RNA(500, 300, 220)</code></td><td>画 RNA 单链示意<br/><span class='hint'>RNA(x, y, 长度)：单链；第三个参数是长度（像素）</span></td></tr>
+      <tr><td><b>圆</b></td><td><code>圆(500, 300, 40, "", "紫")</code></td><td>圆形蛋白 / 分子<br/><span class='hint'>圆(x, y, r, 标注, 颜色)；注意第 4 位是标注而不是短径</span></td></tr>
+      <tr><td><b>核酸</b></td><td><code>核酸(500, 300, 300, "DNA")</code></td><td>核酸(x, y, 长度, 类型, 颜色可选)；类型默认 DNA；DNA / RNA 是它的简写</td></tr>
+      <tr><td><b>矩形</b></td><td><code>矩形(500, 300, 80, 40, "绿", "标签")</code></td><td>画矩形<br/><span class='hint'>矩形(x, y, 宽, 高, 颜色, 标注)；左上角在 (x, y)</span></td></tr>
+      <tr><td><b>线</b></td><td><code>线(100, 100, 300, 300)</code></td><td>画线段<br/><span class='hint'>线(x1, y1, x2, y2, 颜色)</span></td></tr>
+      <tr><td><b>文字</b></td><td><code>文字(500, 300, "文字")</code></td><td>在画布上写文字<br/><span class='hint'>文字(x, y, 内容, 字号, 颜色)</span></td></tr>
+      <tr><td><b>移动</b></td><td><code>移动(元素, 500, 300)</code></td><td>整簇移动到绝对坐标（保持簇内相对位置）</td></tr>
+      <tr><td><b>位移</b></td><td><code>位移(元素, 20, 0)</code></td><td>整簇相对平移</td></tr>
+      <tr><td><b>批量元素</b></td><td><code>批量元素("圆", 12, 200, 200, 4, 90, 80, 14)</code></td><td><span class="hint">batchElements</span> <br/>按网格批量生成元素，返回元素列表<br/><span class='hint'>类型（椭圆/圆/Pro/蛋白/核酸/DNA/RNA/矩形/文字）、数量、起始 x、起始 y、列数、横距、纵距、尺寸、颜色（可选）、名称前缀（可选）；返回元素列表</span></td></tr>
+      <tr><td><b>批量圆</b></td><td><code>批量圆(12, 200, 200, 15, 4, 90, 80)</code></td><td><span class="hint">batchCircles</span> <br/>批量元素的圆形简写：数量, x, y, 尺寸, 列数, 横距, 纵距, 颜色, 前缀<br/><span class='hint'>数量、x、y、尺寸、列数、横距、纵距、颜色（可选）、前缀（可选）；等价于 批量元素("圆", …)</span></td></tr>
+      <tr><td><b>元素变量</b></td><td><code>元素变量(元素, "状态")</code></td><td><span class="hint">elementVar</span> <br/>读取元素的内置/自定义变量（状态、浓度、互作数、类型等）<br/><span class='hint'>读取元素变量：x / y / 半径 / 名称 / 状态 / 互作对象 / 互作数 / 吸附距离 / 浓度 / 类型 / 可互作类型 / 独立运动 / 刚性吸附 / 颜色，以及自定义变量</span></td></tr>
+      <tr><td><b>设元素变量</b></td><td><code>设元素变量(元素, "吸附距离", 30)</code></td><td><span class="hint">setElementVar</span> <br/>独立修改某个元素的变量（吸附距离、浓度、类型、可互作类型、独立运动等）<br/><span class='hint'>写入元素变量；x / y / 半径 / 名称 / 颜色 / 状态 / 吸附距离 / 浓度 / 类型 / 可互作类型 / 独立运动 / 刚性吸附 会直接更新画布或行为</span></td></tr>
+      <tr><td><b>元素状态</b></td><td><code>元素状态(元素)</code></td><td><span class="hint">elementStatus</span> <br/>读取元素状态：游离 / 与X互作、与Y互作<br/><span class='hint'>返回游离 / 与X互作、与Y互作</span></td></tr>
+      <tr><td><b>互作数</b></td><td><code>互作数(元素)</code></td><td><span class="hint">interactionCount</span> <br/>该元素当前互作的对象个数（可按类型过滤）<br/><span class='hint'>互作个数；第二个参数可按类型过滤</span></td></tr>
+      <tr><td><b>互作对象</b></td><td><code>互作对象(元素)</code></td><td><span class="hint">interactionPartners</span> <br/>按互作建立顺序返回互作对象列表<br/><span class='hint'>按互作建立顺序返回互作对象（元素）列表</span></td></tr>
+      <tr><td><b>吸附</b></td><td><code>吸附(元素A, 元素B)</code></td><td><span class="hint">bind</span> <br/>在吸附范围内时显式绑定（不在范围内返回 0）<br/><span class='hint'>在吸附范围内时显式贴合为互作并返回 1，否则返回 0；已互作再写返回 1（幂等）</span></td></tr>
+      <tr><td><b>解除互作</b></td><td><code>解除互作(元素)</code></td><td><span class="hint">unbindElement</span> <br/>解除该元素所有互作（或只解除某个伙伴）；冷却 1 步<br/><span class='hint'>解除全部互作，或只解除与某个伙伴的互作；解除后冷却 1 步</span></td></tr>
+      <tr><td><b>设互作速率</b></td><td><code>设互作速率(2)</code></td><td><span class="hint">setInteractionRate</span> <br/>设定吸附速率常数 k（默认 1）：λ = k·cA·cB/c0²<br/><span class='hint'>设置结合概率里的吸附速率常数 k（默认 1）；λ = k·浓度A·浓度B/基准浓度²</span></td></tr>
+      <tr><td><b>设刚性吸附</b></td><td><code>设刚性吸附(假)</code></td><td><span class="hint">setRigidAdsorption</span> <br/>真：进入吸附距离立即结合；假：按概率 p = 1 − e^(−λ)；自动（默认）：浓度与 k 都为默认时直接结合，否则按概率</td></tr>
+      <tr><td><b>设基准浓度</b></td><td><code>设基准浓度(1)</code></td><td><span class="hint">setBaseConcentration</span> <br/>浓度公式里的基准浓度 c0（默认 1，必须 &gt; 0）</td></tr>
+      <tr><td><b>等待</b></td><td><code>等待(60)</code></td><td>暂停 ms 毫秒，控制动画节奏<br/><span class='hint'>暂停 ms 毫秒，最长 4000；控制动画节奏</span></td></tr>
+    </table>
+    </div>
+
+    <h3>生物模型（14 个）</h3>
+    <p class="hint">内置一步公式与模型说明</p>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>函数 / 写法</th><th>参数示例</th><th>作用与参数提示</th></tr>
+      <tr><td><b>指数增长</b></td><td><code>指数增长(10, 0.3, 5)</code></td><td><span class="hint">exponentialGrowth</span> <br/>指数增长一步：N0×(1+r)^t<br/><span class='hint'>N0 &gt; 0；r 为每代人均增长率（0.3 即每代 +30%）；t 为非负整数；N0 ≤ 0 会报错</span></td></tr>
+      <tr><td><b>逻辑斯谛</b></td><td><code>逻辑斯谛(10, 0.3, 500, 1)</code></td><td><span class="hint">logistic</span> <br/>逻辑斯谛增长一步，带 K 限制<br/><span class='hint'>N0 &gt; 0、K &gt; 0、r ≥ 0、dt &gt; 0；N0 &gt; K 或 r×dt &gt; 2 会给黄字警告</span></td></tr>
+      <tr><td><b>漂变一代</b></td><td><code>漂变一代(0.5, 20)</code></td><td><span class="hint">geneticDrift</span> <br/>Wright–Fisher 一代二项抽样<br/><span class='hint'>二项(2N, p)/(2N)；p 在 [0,1]；N 为正整数（不能为 0）；N 越小波动越大</span></td></tr>
+      <tr><td><b>种群</b></td><td><code>种群(50, 0.5)</code></td><td><span class="hint">population</span> <br/>创建二倍体种群对象：种群(个体数, 初始频率)<br/><span class='hint'>N 个二倍体个体、初始频率 p（0–1）；默认 50、0.5</span></td></tr>
+      <tr><td><b>下一代</b></td><td><code>下一代(种群, 0.05, 0.5)</code></td><td><span class="hint">nextGeneration</span> <br/>选择 + 漂变一代，返回新种群；可省选择系数<br/><span class='hint'>先按选择系数 s、显性度 h 选择（省略则 s=0、h=0.5），再在 2N 个拷贝中二项抽样</span></td></tr>
+      <tr><td><b>选择一代</b></td><td><code>选择一代(0.2, 0.1, 0.5)</code></td><td><span class="hint">selectionStep</span> <br/>选择后的等位基因频率（s：选择系数，h：显性度）<br/><span class='hint'>w(AA)=1、w(Aa)=1+h·s、w(aa)=1+s；s 为负表示不利于 a；h=0 隐性、0.5 加性、1 显性</span></td></tr>
+      <tr><td><b>适合度</b></td><td><code>适合度("Aa", 0.1, 0.5)</code></td><td><span class="hint">fitness</span> <br/>基因型相对适合度：AA=1，Aa=1+h·s，aa=1+s<br/><span class='hint'>基因型写 AA / Aa / aa；也可传字典：适合度("Aa", 字典("AA", 1, "Aa", 0.9, "aa", 0.8))</span></td></tr>
+      <tr><td><b>种群频率</b></td><td><code>种群频率(种群)</code></td><td>读取种群对象的等位基因频率<br/><span class='hint'>读取种群对象的当前等位基因频率</span></td></tr>
+      <tr><td><b>种群大小</b></td><td><code>种群大小(种群)</code></td><td>读取种群对象的个体数 N</td></tr>
+      <tr><td><b>基因型频率</b></td><td><code>基因型频率(0.5)</code></td><td><span class="hint">genotypeFreq</span> <br/>由 p（或种群）得 [p², 2pq, q²]<br/><span class='hint'>由 p 或种群得到 [p², 2pq, q²]</span></td></tr>
+      <tr><td><b>哈代温伯格</b></td><td><code>哈代温伯格(0.5)</code></td><td><span class="hint">hardyWeinberg</span> <br/>由 p 得 [p², 2pq, q²]<br/><span class='hint'>只给 p 时自动取 q = 1 − p；p + q 明显不等于 1 时会警告并归一化</span></td></tr>
+      <tr><td><b>扩散</b></td><td><code>扩散(0.5, 10, 2)</code></td><td><span class="hint">diffusionMSD</span> <br/>均方位移 &lt;r²&gt;=2·d·D·t<br/><span class='hint'>均方位移 2·d·D·t；维数 1 / 2 / 3 默认 2；其他维数警告并按二维处理</span></td></tr>
+      <tr><td><b>米氏方程</b></td><td><code>米氏方程(30, 100, 20)</code></td><td><span class="hint">michaelisMenten</span> <br/>v = Vmax·S/(Km+S)<br/><span class='hint'>Vmax ≥ 0、Km &gt; 0、S ≥ 0；Km ≤ 0 会报错</span></td></tr>
+      <tr><td><b>模型说明</b></td><td><code>模型说明("JC69")</code></td><td><span class="hint">modelDoc</span> <br/>查看模型的假设 / 适合模型 / 不适合 / 写法；可写模型名或函数名<br/><span class='hint'>可写模型名或函数名（如 "JC69"、JC69距离、"米氏"、"漂变"、"HW"）；写错会列出可用模型</span></td></tr>
+    </table>
+    </div>
+
+    <h3>数据分析（34 个）</h3>
+    <p class="hint">列表 / 字典 / 输入、统计、图表与手动采样</p>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>函数 / 写法</th><th>参数示例</th><th>作用与参数提示</th></tr>
+      <tr><td><b>输入</b></td><td><code>输入("请输入")</code></td><td><span class="hint">input</span> <br/>弹窗读入一个值；能当数字就当数字，否则是文字；不能写在 定义 的函数体内</td></tr>
+      <tr><td><b>输入数字</b></td><td><code>输入数字("请输入数字")</code></td><td>强制按数字读取，填错当 0；不能写在 定义 的函数体内</td></tr>
+      <tr><td><b>输入文本</b></td><td><code>输入文本("请输入文本")</code></td><td><span class="hint">inputText</span> <br/>按文本读取；不能写在 定义 的函数体内</td></tr>
+      <tr><td><b>输入表格（粘贴表格）</b></td><td><code>输入表格("粘贴 CSV：")</code></td><td><span class="hint">inputTable</span> <br/>粘贴 CSV / TSV，返回二维列表；逗号、制表符或空白分隔；别名 粘贴表格</td></tr>
+      <tr><td><b>解析表格</b></td><td><code>解析表格(文本)</code></td><td><span class="hint">parseTable</span> <br/>把 CSV 文本解析成二维列表（不弹窗）；支持 \n、\t 转义</td></tr>
+      <tr><td><b>范围</b></td><td><code>范围(5)</code></td><td><span class="hint">range</span> <br/>数字序列；范围(5) = 0,1,2,3,4</td></tr>
+      <tr><td><b>列表</b></td><td><code>列表()</code></td><td><span class="hint">list</span> <br/>创建列表；可用 列表(1, 2, 3) 直接给初值</td></tr>
+      <tr><td><b>字典（映射）</b></td><td><code>字典()</code></td><td><span class="hint">dict</span> <br/>创建字典（键→值映射）；也支持 字典("A", 1) 直接给初值</td></tr>
+      <tr><td><b>设置</b></td><td><code>设置(字典, "键", 值)</code></td><td><span class="hint">dictSet</span> <br/>给字典写入键值（原地修改）；别名 字典设置</td></tr>
+      <tr><td><b>键列表</b></td><td><code>键列表(字典)</code></td><td><span class="hint">keys</span> <br/>字典的全部键</td></tr>
+      <tr><td><b>删除键</b></td><td><code>删除键(字典, "键")</code></td><td><span class="hint">dictDelete</span> <br/>从字典删除一个键</td></tr>
+      <tr><td><b>矩阵</b></td><td><code>矩阵(3, 3, 0)</code></td><td><span class="hint">matrix</span> <br/>创建 R×C 矩阵（嵌套列表）</td></tr>
+      <tr><td><b>矩阵设置</b></td><td><code>矩阵设置(矩阵, 0, 0, 值)</code></td><td><span class="hint">matrixSet</span> <br/>修改矩阵第 i 行第 j 列</td></tr>
+      <tr><td><b>长度</b></td><td><code>长度(列表)</code></td><td><span class="hint">len</span> <br/>列表 / 字符串 / 字典长度</td></tr>
+      <tr><td><b>取</b></td><td><code>取(列表, 0)</code></td><td><span class="hint">get</span> <br/>按下标取值：支持列表、字符串(s,0)、字典(d,键)、矩阵(M,i,j)<br/><span class='hint'>按下标取值：列表、字符串 (s, 0)、字典 (d, 键)、矩阵 (M, i, j)；均从 0 起</span></td></tr>
+      <tr><td><b>切片</b></td><td><code>切片(序列, 0, 10)</code></td><td><span class="hint">slice</span> <br/>截取列表或字符串 [起, 止)；下标从 0 起</td></tr>
+      <tr><td><b>拼接</b></td><td><code>拼接(列表, "")</code></td><td><span class="hint">join</span> <br/>用分隔符连接列表</td></tr>
+      <tr><td><b>添加</b></td><td><code>添加(列表, 值)</code></td><td><span class="hint">append</span> <br/>返回追加后的新列表（要写回变量）<br/><span class='hint'>返回追加后的新列表（必须写回变量：设 列表 = 添加(列表, 值)）</span></td></tr>
+      <tr><td><b>包含</b></td><td><code>包含(列表, 值)</code></td><td><span class="hint">contains</span> <br/>是否包含某元素 / 字典是否有某键</td></tr>
+      <tr><td><b>查找</b></td><td><code>查找(字符串, "AT")</code></td><td><span class="hint">find</span> <br/>子串/元素首次出现的下标，找不到为 -1<br/><span class='hint'>子串或元素首次出现的下标，找不到为 -1；可传起始位</span></td></tr>
+      <tr><td><b>替换</b></td><td><code>替换(字符串, "T", "U")</code></td><td><span class="hint">replace</span> <br/>把子串替换为新内容（默认全部；第 4 位写 1 只换第一处）</td></tr>
+      <tr><td><b>分割</b></td><td><code>分割(字符串, ",")</code></td><td><span class="hint">split</span> <br/>按分隔符切成列表；不写分隔符按空白切；分隔符写 "" 按字符切</td></tr>
+      <tr><td><b>采样</b></td><td><code>采样("模拟", 模拟值)</code></td><td><span class="hint">samplePoint</span> <br/>在循环内任意位置手动记录一个采样点；按 <code>"名称", 值</code> 成对传参，可同时写入多条命名曲线（第 0 步 / 温度等任意横轴也按同样写法）；不写参数时仍按监控变量记一个普通采样点</td></tr>
+      <tr><td><b>求和</b></td><td><code>求和(列表)</code></td><td><span class="hint">sum</span> <br/>列表中所有数相加</td></tr>
+      <tr><td><b>平均值（均值）</b></td><td><code>平均值(列表)</code></td><td><span class="hint">mean</span> <br/>列表平均数；别名 均值</td></tr>
+      <tr><td><b>方差</b></td><td><code>方差(列表)</code></td><td><span class="hint">variance</span> <br/>总体方差（除以 n）</td></tr>
+      <tr><td><b>标准差</b></td><td><code>标准差(列表)</code></td><td><span class="hint">sd</span> <br/>总体标准差（与 方差 一致，除以 n）</td></tr>
+      <tr><td><b>中位数</b></td><td><code>中位数(列表)</code></td><td><span class="hint">median</span> <br/>列表的中位数</td></tr>
+      <tr><td><b>直方</b></td><td><code>直方(数据, 10)</code></td><td><span class="hint">histogram</span> <br/>直方图：返回各箱频数并在数据实验室绘图<br/><span class='hint'>返回每一箱的频数列表；不写分箱数自动用 Sturges 规则；会替代当前折线图显示</span></td></tr>
+      <tr><td><b>柱状图</b></td><td><code>柱状图(标签, 数值)</code></td><td><span class="hint">barChart</span> <br/>由标签和数值画柱状图<br/><span class='hint'>由标签列表和数值列表画柱状图</span></td></tr>
+      <tr><td><b>散点</b></td><td><code>散点(x列表, y列表)</code></td><td><span class="hint">scatter</span> <br/>x、y 两组数一一配对；也支持直接传 [[x,y], …] 点列表</td></tr>
+      <tr><td><b>相图</b></td><td><code>相图(x列表, y列表, "相轨迹")</code></td><td><span class="hint">phasePlot</span> <br/>把 x、y 列表连成相轨迹散点图<br/><span class='hint'>散点 + 连线，适合捕食者—猎物等相位轨迹</span></td></tr>
+      <tr><td><b>误差带</b></td><td><code>误差带("均值", 均值, 标准差)</code></td><td><span class="hint">errorBand</span> <br/>每次采样时记录 均值±SD 阴影带<br/><span class='hint'>在循环里每次采样调用一次：画出中心虚线、上下 ±SD 半透明带；配合 平均值()、标准差() 使用</span></td></tr>
+      <tr><td><b>右轴</b></td><td><code>右轴("变量名")</code></td><td><span class="hint">rightAxis</span> <br/>把某个监控变量画到右侧 Y 轴<br/><span class='hint'>把某个监控变量放到右侧 Y 轴；可多次调用</span></td></tr>
+    </table>
+    </div>
+  </section>
+
+  <!-- ================= 12 ================= -->
+  <section class="card" id="dict">
+    <h2><span class="no">12</span>中英对照总表</h2>
+    <p class="lead2">同一语法与函数支持中英文两种写法，功能等价。</p>
+    <table>
+      <tr><th>中文</th><th>英文</th><th>作用</th><th>例子</th></tr>
+      <tr><td><b>设 / 输出 / 清空</b></td><td>let / print / clear</td><td>造变量、打印、擦画布</td><td><code>设 x = 0</code></td></tr>
+      <tr><td><b>重复 / 如果 / 当 / 直到 / 对于</b></td><td>repeat / if / while / until / for</td><td>循环与条件</td><td><code>重复 10 次:</code></td></tr>
+      <tr><td><b>定义 / 返回</b></td><td>def / function / return</td><td>自定义函数与图案</td><td><code>定义 f(a):</code></td></tr>
+      <tr><td><b>且 / 或 / 非 / 真 / 假</b></td><td>and / or / not / true / false</td><td>逻辑运算</td><td><code>如果 a &gt; 0 且 b &gt; 0:</code></td></tr>
+      <tr><td><b>跳出 / 继续</b></td><td>break / continue</td><td>离开循环 / 跳到下一轮</td><td><code>跳出</code></td></tr>
+      <tr><td><b>随机 / 随机整数 / 概率</b></td><td>random / randint / bernoulli</td><td>随机数与伯努利抽样</td><td><code>随机()</code> · <code>概率(0.3)</code></td></tr>
+      <tr><td><b>二项 / 泊松 / 正态 / 指数 / 几何</b></td><td>binomial / poisson / normal / exponential / geometric</td><td>概率分布抽样</td><td><code>二项(20, 0.3)</code></td></tr>
+      <tr><td><b>种子</b></td><td>seed</td><td>固定随机流，可复现</td><td><code>种子(42)</code></td></tr>
+      <tr><td><b>随机游走 / 距离 / 在范围内 / 趋化</b></td><td>randomWalk / distance / inRange / chemotaxis</td><td>随机路径、几何判定、有偏游走</td><td><code>趋化(元素, 400, 200, 10, 0.8)</code></td></tr>
+      <tr><td><b>在吸附范围内 / 吸附 / 解除互作 / 互作数</b></td><td>inSnapRange / bind / unbindElement / interactionCount</td><td>互作判定与关系</td><td><code>吸附(配体, 受体)</code></td></tr>
+      <tr><td><b>随机移动 / 随机移动簇 / 设互作速率 / 设刚性吸附 / 设基准浓度</b></td><td>randomMove / randomMoveCluster / setInteractionRate / setRigidAdsorption / setBaseConcentration</td><td>独立 / 整簇运动与吸附概率参数</td><td><code>随机移动(配体, 10)</code></td></tr>
+      <tr><td><b>随机DNA / 随机序列 / 反向互补</b></td><td>randomDNA / randomSequence / reverseComplement</td><td>序列生成与核酸操作</td><td><code>随机DNA(100)</code></td></tr>
+      <tr><td><b>突变 / 差异数 / 差异率 / 替换统计</b></td><td>mutate / hamming / pDistance / substitutionStats</td><td>序列演化与比较（必须等长）</td><td><code>差异率(a, b)</code></td></tr>
+      <tr><td><b>JC69距离 / K80距离</b></td><td>jc69Distance / k80Distance</td><td>校正多次命中</td><td><code>JC69距离(p)</code></td></tr>
+      <tr><td><b>求和 / 平均值 / 标准差</b></td><td>sum / mean / sd</td><td>描述一批重复实验</td><td><code>平均值(数据)</code></td></tr>
+      <tr><td><b>查找 / 替换 / 分割</b></td><td>find / replace / split</td><td>字符串检索与切分</td><td><code>替换(s, "T", "U")</code></td></tr>
+      <tr><td><b>取 / 长度 / 添加 / 字典 / 设置</b></td><td>get / len / append / dict / dictSet</td><td>列表、字符串、字典、矩阵访问</td><td><code>取(M, i, j)</code></td></tr>
+      <tr><td><b>直方 / 柱状图 / 散点 / 相图 / 误差带 / 右轴</b></td><td>histogram / barChart / scatter / phasePlot / errorBand / rightAxis</td><td>统计图形</td><td><code>直方(数据, 10)</code></td></tr>
+      <tr><td><b>指数增长 / 逻辑斯谛 / 漂变一代 / 哈代温伯格 / 扩散 / 米氏方程</b></td><td>exponentialGrowth / logistic / geneticDrift / hardyWeinberg / diffusionMSD / michaelisMenten</td><td>内置生物模型</td><td><code>指数增长(10, 0.3, 5)</code></td></tr>
+      <tr><td><b>种群 / 下一代 / 选择一代 / 适合度 / 随机事件</b></td><td>population / nextGeneration / selectionStep / fitness / randomEvent</td><td>群体遗传与竞争事件</td><td><code>下一代(P, 0.05, 0.5)</code></td></tr>
+      <tr><td><b>采样 / 模型说明</b></td><td>samplePoint / modelDoc</td><td>手动采样点 / 查模型假设</td><td><code>模型说明("JC69")</code></td></tr>
+    </table>
+  </section>
+
+  <!-- ================= 13 ================= -->
+  <section class="card" id="key">
+    <h2><span class="no">13</span>键盘上的符号</h2>
+    <p class="lead2">不用切输入法也基本能写。中文标点会被自动当成英文标点处理。</p>
+    <table>
+      <tr><th>输入符号</th><th>解析结果</th></tr>
+      <tr><td><code>（ ）</code></td><td><code>( )</code></td></tr>
+      <tr><td><code>，</code> / <code>：</code></td><td><code>,</code> / <code>:</code></td></tr>
+      <tr><td><code>＝ ＋ － ＊ ／ ％ ＾</code></td><td><code>= + - * / % ^</code></td></tr>
+      <tr><td><code>＜ ＞ ！</code></td><td><code>&lt; &gt; !</code></td></tr>
+      <tr><td><code>“ ” ‘ ’</code></td><td>字符串引号</td></tr>
+    </table>
+    <p class="hint">注释用 <code>#</code>，也可以写 <code>//</code>；字符串里的内容不会被改动，放心写中文。</p>
+  </section>
+
+  <!-- ================= 14 ================= -->
+  <section class="card" id="demo">
+    <h2><span class="no">14</span>十四个范例，每个都值得跑一遍</h2>
+    <p>
+      全部范例位于独立的 <code>范例.html</code>（首页的「范例与上手」链接，或直接双击该文件）。
+      范例区按「这个范例第一次引出哪组函数」排序，而不是按知识点难度；
+      <code>deerlab.html</code> 顶栏点<b>「导入范例」</b>也能直接载入内置的 1 个上手预备 + 14 个范例，不依赖 <code>范例.html</code> 能否打开。
+      旧版 BioLab v1.19 仍完整保留在 <code>biolab-v1.19.html</code>，不再改动。
+    </p>
+    <div class="tip">
+      <b>第 0 步（不占 14 个名额）：</b>「上手预备 · 画布元素：Pro / DNA / RNA」放在范例页最上方与导入范例列表首位，两分钟画出一条 DNA、一条 RNA 和几个蛋白质椭圆；它不是模型，是所有图像范例的前置操作。
+      原「自定义图案 · 病毒颗粒」已移到本指南第 6 节作为延伸示例；原「概率 · 二项抽样」并入第 1 节 5 分钟实验附注；原「随机游走与距离判定」已与布朗运动合并。
+    </div>
+    <p><b>模型类范例统一采用「实际随机模拟 + 数学理论预测」的双线对照。</b>理论线描述理想化或无限种群情形，模拟线展示有限分子、有限种群和随机事件造成的真实波动；二者相符或偏离，都是理解模型的信息。</p>
+
+    <table>
+      <tr><th>#</th><th>范例</th><th>预期现象</th><th>主要函数 / 概念</th></tr>
+      <tr><td>1</td><td>动画 · RNAP 随机延伸与平均速率</td><td>酶随机停顿、跳跃，实际位置围绕理论均值波动</td><td><code>几何</code>、<code>随机整数</code>、等待时间与平均速率</td></tr>
+      <tr><td>2</td><td>动画 · 布朗运动、均方位移与检测范围</td><td>30 个分子扩散，模拟均方位移对照直线理论；探针随机游走并判定是否进入检测圈</td><td><code>正态</code>、<code>随机游走</code>、<code>距离</code>、<code>在范围内</code>、<code>限幅</code></td></tr>
+      <tr><td>3</td><td>行为 · 趋利避害与趋化性</td><td>紫色趋化组靠近养分、远离毒素；蓝色随机组原地扩散</td><td><code>随机移动</code>、<code>趋利避害</code>、随机对照</td></tr>
+      <tr><td>4</td><td>物理化学 · 扩散限制反应与首次相遇</td><td>粒子扩散撞上靶面变红，平均首达步数对照环形区域理论公式</td><td>扩散系数、首达时间、<code>吸附距离</code>、Smoluchowski</td></tr>
+      <tr><td>5</td><td>化学动力学 · A + B ⇌ C 的随机碰撞与质量作用</td><td>复合物数在 2–6 间跳动，时间加权浓度围绕 ODE 平衡 0.1</td><td><code>随机事件</code>、<code>指数</code>、<code>浓度</code>、<code>互作数</code>、<code>吸附</code>、<code>解除互作</code>、<code>批量圆</code></td></tr>
+      <tr><td>6</td><td>动力学 · 受体-配体结合与 Hill 方程</td><td>独立位点曲线平缓、协同曲线在 Kd 附近变陡</td><td><code>二项</code>、Hill 方程、协同性</td></tr>
+      <tr><td>7</td><td>动力学 · 随机酶促反应与米氏方程</td><td>随机反应速率围绕米氏曲线</td><td><code>二项</code> 事件抽样、稳态、Km / Vmax</td></tr>
+      <tr><td>8</td><td>动力学 · 随机 RNAP 结合与解离</td><td>多条轨迹平均结合量逼近理论并达到平台</td><td><code>二项</code>、结合–解离平衡</td></tr>
+      <tr><td>9</td><td>演化 · 随机博弈与进化稳定策略</td><td>有限种群鹰比例围绕理论与 ESS 0.4 上下波动</td><td>复制方程、有限种群、<code>二项</code></td></tr>
+      <tr><td>10</td><td>演化 · 单支 JC69 与替换饱和</td><td>祖先差异趋近 0.75，校正距离恢复真实距离</td><td><code>随机序列</code>、<code>GC含量</code>、<code>反向互补</code>、<code>替换统计</code>、<code>转换数</code>、<code>颠换数</code></td></tr>
+      <tr><td>11</td><td>演化 · 双分支突变与 JC69 校正</td><td>模拟值围绕理论线；每 8 个时间点打印 A / L / R 与 <code>. / ^</code> 差异标记；接近 0.75 时校正剧烈波动</td><td><code>差异标记</code>、<code>K80距离</code>、多项重复平均</td></tr>
+      <tr><td>12</td><td>演化 · 自然选择与随机漂变</td><td>平行种群均值与无限种群选择理论发生偏离</td><td><code>适合度</code>、<code>选择一代</code>、<code>漂变一代</code></td></tr>
+      <tr><td>13</td><td>交互 · 随机出生与指数增长</td><td>输入参数后，随机出生均值对照指数理论</td><td><code>泊松</code>、<code>指数增长</code></td></tr>
+      <tr><td>14</td><td>生态 · 种间竞争与 Lotka–Volterra</td><td>确定性共存，但部分轨迹物种 2 随机灭绝；存活者均值跟随确定性曲线</td><td><code>泊松</code>、<code>逻辑斯谛</code>、随机灭绝</td></tr>
+    </table>
+
+    <h3>每个范例都带一份「范例说明」</h3>
+    <p>在 <code>范例.html</code> 点任意范例卡片，会打开统一结构的说明：学习阶段、核心概念、要回答的问题、模型假设、参数及含义、预期现象、理论预测、常见误读、可做参数实验、模型局限、参考来源、关联模型，以及最小可运行代码。</p>
+    <div class="tip"><b>学法建议：</b>先原样跑一遍看结果，再改一个数字跑第二遍，对比差别。改参数是理解模型最快的方式。</div>
+
+    <h3>几个容易被误读的地方</h3>
+    <ul>
+      <li><b>遗传漂变：</b>每次运行结果不同不代表程序出错；单代频率方差约 <code>p(1−p)/(2N)</code>，小种群方差更大；固定（p=1）或丢失（p=0）是有限种群随机抽样的结果，不是自然选择；漂变与选择可以同时发生；增大种群通常更接近理论，但不保证每一次都如此。</li>
+      <li><b>为什么 ESS 模拟不会恰好停在 0.4？</b>0.4 是无限种群、无突变、收益取精确期望时复制方程的不动点。有限种群有抽样噪声（每代只打有限场对局）、二项漂变、0 与 1 的吸收态；负收益直接代复制方程会翻转选择方向，所以范例先平移收益再用 <code>h' = h·Wh / Wbar</code>，并加入少量突变维持多态，长期平均在 0.38–0.42 附近波动。</li>
+      <li><b>为什么 A + B ⇌ C 的终点不正好是 4？</b>ODE 平衡 <code>c* = 4</code> 是大量分子的平均场结果；只有 8 个 A / 8 个 B 时，复合物数在平衡附近有约 ±1 个的固有涨落。用时间加权平均浓度与 0.1 对照，比盯住最后一帧更公平。</li>
+      <li><b>为什么 Lotka–Volterra 的模拟均值比确定性线低？</b>初始只有 1 个入侵者，部分轨迹早期随机灭绝归零，永远回不来；全部轨迹均值被 0 拉低，应看「存活者 N2」并同时报告存活比例。</li>
+    </ul>
+  </section>
+
+  <!-- ================= 15 ================= -->
+  <section class="card" id="index">
+    <h2><span class="no">15</span>函数—范例双向索引</h2>
+    <p class="lead2">「这个函数在哪里能跑起来？」「这个范例第一次引出哪些函数？」两张表互为反向索引；范例按第一次引出函数的顺序排列。</p>
+
+    <h3>范例 → 第一次引出的主要函数</h3>
+    <table>
+      <tr><th>范例</th><th>主要函数</th></tr>
+      <tr><td>上手预备 · 画布元素：Pro / DNA / RNA</td><td><code>Pro</code> / <code>椭圆</code>、<code>DNA</code>、<code>RNA</code>、<code>核酸</code>、<code>文字</code></td></tr>
+      <tr><td>动画 · RNAP 随机延伸与平均速率</td><td><code>几何</code>、<code>移动</code>、<code>等待</code>、<code>四舍五入</code></td></tr>
+      <tr><td>动画 · 布朗运动、均方位移与检测范围</td><td><code>正态</code>、<code>Pro</code>、<code>随机游走</code>、<code>距离</code>、<code>在范围内</code>、<code>位移</code>、<code>限幅</code></td></tr>
+      <tr><td>行为 · 趋利避害与趋化性</td><td><code>随机移动</code>、<code>趋利避害</code>、<code>距离</code></td></tr>
+      <tr><td>物理化学 · 扩散限制反应与首次相遇</td><td><code>随机移动</code>、<code>表面距离</code>、<code>吸附距离</code>、<code>吸附</code>、<code>解除互作</code>、<code>随机方向</code>（方向抽样）</td></tr>
+      <tr><td>化学动力学 · A + B ⇌ C 的随机碰撞与质量作用</td><td><code>批量圆</code>、<code>设元素变量</code>（自定义 <code>"池浓度"</code>，不占内置 <code>浓度</code>）、<code>矩形</code>、<code>互作数</code>、<code>吸附</code>、<code>解除互作</code>、<code>随机事件</code>、<code>指数</code></td></tr>
+      <tr><td>动力学 · 受体-配体结合与 Hill 方程</td><td><code>二项</code>、<code>四舍五入</code>、<code>最大</code></td></tr>
+      <tr><td>动力学 · 随机酶促反应与米氏方程</td><td><code>二项</code>、<code>重复</code>、<code>四舍五入</code></td></tr>
+      <tr><td>动力学 · 随机 RNAP 结合与解离</td><td><code>二项</code>、<code>添加</code>、<code>取</code>、<code>长度</code></td></tr>
+      <tr><td>演化 · 随机博弈与进化稳定策略</td><td><code>二项</code>、<code>限幅</code>、<code>随机</code>、<code>最大</code></td></tr>
+      <tr><td>演化 · 单支 JC69 与替换饱和</td><td><code>随机序列</code>、<code>GC含量</code>、<code>反向互补</code>、<code>替换统计</code>、<code>转换数</code>、<code>颠换数</code>、<code>JC69距离</code></td></tr>
+      <tr><td>演化 · 双分支突变与 JC69 校正</td><td><code>随机序列</code>、<code>替换统计</code>、<code>差异标记</code>、<code>差异数</code>、<code>K80距离</code>、<code>JC69距离</code></td></tr>
+      <tr><td>演化 · 自然选择与随机漂变</td><td><code>适合度</code>、<code>选择一代</code>、<code>漂变一代</code>、<code>四舍五入</code></td></tr>
+      <tr><td>交互 · 随机出生与指数增长</td><td><code>输入</code>、<code>泊松</code>、<code>指数增长</code>、<code>最大</code>、<code>向上取整</code></td></tr>
+      <tr><td>生态 · 种间竞争与 Lotka–Volterra</td><td><code>泊松</code>、<code>逻辑斯谛</code>、<code>列表</code>、<code>添加</code>、<code>取</code>、<code>长度</code></td></tr>
+    </table>
+
+    <h3>函数 → 可运行范例</h3>
+    <table>
+      <tr><th>函数</th><th>可运行范例</th></tr>
+      <tr><td><code>随机</code>、<code>概率</code>、<code>随机整数</code></td><td>演化 · 随机博弈与进化稳定策略；5 分钟实验（<code>二项</code>）</td></tr>
+      <tr><td><code>二项</code></td><td>动力学 · 受体-配体结合与 Hill 方程；随机酶促反应与米氏方程；随机 RNAP 结合与解离；自然选择与随机漂变；5 分钟实验</td></tr>
+      <tr><td><code>泊松</code></td><td>交互 · 随机出生与指数增长；生态 · 种间竞争与 Lotka–Volterra</td></tr>
+      <tr><td><code>正态</code></td><td>动画 · 布朗运动、均方位移与检测范围；物理化学 · 扩散限制反应与首次相遇</td></tr>
+      <tr><td><code>指数</code>、<code>随机事件</code></td><td>化学动力学 · A + B ⇌ C 的随机碰撞与质量作用</td></tr>
+      <tr><td><code>几何</code></td><td>动画 · RNAP 随机延伸与平均速率</td></tr>
+      <tr><td><code>随机游走</code>、<code>距离</code>、<code>在范围内</code></td><td>动画 · 布朗运动、均方位移与检测范围</td></tr>
+      <tr><td><code>随机移动</code>、<code>趋利避害</code></td><td>行为 · 趋利避害与趋化性；动画 · 布朗运动；物理化学 · 扩散限制反应</td></tr>
+      <tr><td><code>批量圆</code>、<code>设元素变量</code>、<code>"池浓度"</code>、<code>吸附</code>、<code>解除互作</code>、<code>互作数</code></td><td>化学动力学 · A + B ⇌ C；物理化学 · 扩散限制反应（<code>吸附距离</code> 与 <code>吸附</code>）</td></tr>
+      <tr><td><code>随机序列</code>、<code>反向互补</code>、<code>GC含量</code></td><td>演化 · 单支 JC69 与替换饱和；双分支突变与 JC69 校正</td></tr>
+      <tr><td><code>替换统计</code>、<code>转换数</code>、<code>颠换数</code>、<code>差异标记</code>、<code>K80距离</code></td><td>演化 · 单支 JC69 与替换饱和；双分支突变与 JC69 校正</td></tr>
+      <tr><td><code>适合度</code>、<code>选择一代</code>、<code>漂变一代</code></td><td>演化 · 自然选择与随机漂变</td></tr>
+      <tr><td><code>指数增长</code></td><td>交互 · 随机出生与指数增长</td></tr>
+      <tr><td><code>逻辑斯谛</code></td><td>生态 · 种间竞争与 Lotka–Volterra</td></tr>
+      <tr><td><code>四舍五入</code>、<code>限幅</code></td><td>几乎所有范例（如 RNAP 随机延伸、布朗运动、A + B ⇌ C、Lotka–Volterra）</td></tr>
+    </table>
+  </section>
+
+  <div class="end">
+    <q>可视化用于呈现模型的假设与推断；生命系统的真实规律仍需实验检验。</q>
+    <q>编程仅是一种对于生命系统的理想化呈现，事实上，生命系统由于其复杂性，具体表现可能会发生变化 —— 而这其中的真相，则需要千千万万的科研工作者为之求索。</q>
+    <a class="toTop" href="#start">↑ 回到开头</a>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const KW = new Set(("设 定义变量 重复 次 如果 否则如果 否则若 否则 当 直到 定义 返回 输出 清空 跳出 继续 " +
+    "对于 从 且 和 或 非 真 假 let var if else elif while until for def function return print repeat in and or not true false").split(" "));
+  const FN = new Set(["随机","随机数","均匀","随机整数","概率","伯努利","二项","泊松","正态","指数","几何","选择","随机选择","加权选择","随机事件","洗牌","抽样","重抽样","种子","指数增长","逻辑斯谛","漂变一代","种群","下一代","选择一代","适合度","种群频率","种群大小","基因型频率","哈代温伯格","扩散","米氏方程","模型说明","随机游走","随机方向","随机移动","随机移动簇","距离","表面距离","在范围内","范围内","在吸附范围内","方向","趋化","趋利避害","随机DNA","随机RNA","随机序列","突变","序列突变","差异数","差异率","替换率","差异标记","转换数","颠换数","替换统计","JC69差异","JC69距离","K80转换","K80颠换","K80距离","GC含量","碱基计数","反向互补","输入","输入数字","输入文本","输入表格","粘贴表格","解析表格","范围","列表","字典","映射","设置","键列表","删除键","矩阵","矩阵设置","长度","取","切片","拼接","添加","包含","查找","替换","分割","采样","求和","平均值","均值","方差","标准差","中位数","直方","柱状图","散点","相图","误差带","右轴","四舍五入","保留小数","取整","向上取整","绝对值","最小","最大","幂","平方根","限幅","取模","sin","cos","tan","exp","ln","log","Pro","蛋白","椭圆","DNA","RNA","圆","核酸","矩形","线","文字","移动","位移","批量元素","批量圆","元素变量","设元素变量","元素状态","互作数","互作对象","吸附","解除互作","设互作速率","设刚性吸附","设基准浓度","等待","π"]);
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  document.querySelectorAll("pre code").forEach(el => {
+    const src = el.textContent;
+    let out = "", i = 0;
+    while (i < src.length) {
+      const c = src[i];
+      if (c === "#") {
+        let j = src.indexOf("\n", i); if (j < 0) j = src.length;
+        out += '<span class="c">' + esc(src.slice(i, j)) + "</span>"; i = j; continue;
+      }
+      if (c === '"') {
+        let j = i + 1;
+        while (j < src.length && src[j] !== '"') { if (src[j] === "\\") j++; j++; }
+        j = Math.min(j + 1, src.length);
+        out += '<span class="s">' + esc(src.slice(i, j)) + "</span>"; i = j; continue;
+      }
+      if (/[0-9]/.test(c)) {
+        let j = i;
+        while (j < src.length && /[0-9.]/.test(src[j])) j++;
+        out += '<span class="n">' + src.slice(i, j) + "</span>"; i = j; continue;
+      }
+      if (/[\u4e00-\u9fa5A-Za-z_]/.test(c)) {
+        let j = i;
+        while (j < src.length && /[\u4e00-\u9fa5A-Za-z0-9_]/.test(src[j])) j++;
+        const w = src.slice(i, j);
+        if (KW.has(w)) out += '<span class="k">' + w + "</span>";
+        else if (FN.has(w)) out += '<span class="f">' + w + "</span>";
+        else out += esc(w);
+        i = j; continue;
+      }
+      out += esc(c); i++;
+    }
+    el.innerHTML = out;
+  });
+})();
+</script>
+</body>
+</html>
