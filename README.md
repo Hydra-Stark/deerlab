@@ -24,7 +24,8 @@ tests/            测试套件（见 tests/README.md）
   browser/        Edge/Chrome 无头浏览器回归
 docs/             文档
   DeerLab发布方案.md   分析报告 + 21 项 BUG 修复记录 + 分阶段发布方案
-_audit/           测试产物（gitignore 排除）
+_audit/          测试产物（gitignore 排除）
+archive/         项目历史记录归档（对话/修改记录，不入库不发布）
 ```
 
 ## 测试
@@ -40,4 +41,4 @@ node tests/run-tests.js          # 单元测试（退出码 0 = 通过）
 
 ## 版本历史
 
-- v3.6（2026-12-27）：21 项 BUG 修复（停止/等待语义、静默错误治理、翻译器冲突、非法数字报错等）+ 首页排版调整 + 测试套件固化。详见 docs/DeerLab发布方案.md 的「修复记录」。
+- v3.6（2026-12-27）：21 项 BUG 修复（停止/等待语义、静默错误治理、翻译器冲突、非法数字报错等）+ 首页排版调整 + 测试套件固化 + 发布前整理（favicon、meta/OG、404）。详见 docs/DeerLab发布方案.md 的「修复记录」。
