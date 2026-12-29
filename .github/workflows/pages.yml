@@ -1,0 +1,40 @@
+name: Deploy DeerLab to GitHub Pages
+
+# 触发：推送到 main 分支，或在 Actions 页面手动运行
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # 只发布站点内容（DeerLab/ 下的公开文件），不包含 template.html、测试与文档
+      - name: Prepare site folder
+        run: |
+          mkdir -p _site
+          for f in index.html deerlab.html 范例.html 使用指南.html 404.html favicon.png apple-touch-icon.png; do
+            cp "DeerLab/$f" "_site/$f"
+          done
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
