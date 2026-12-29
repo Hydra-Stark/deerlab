@@ -1813,12 +1813,16 @@ const gfx = {
     c.fillRect(0, 0, el.width, el.height);
     c.setTransform(d * this.scale, 0, 0, d * this.scale, d * this.ox, d * this.oy);
 
-    // 极淡网格
+    // 极淡网格：按当前视图铺满整个可见区域（缩小视图时，画布 1000×620 之外也继续有方格）
     c.strokeStyle = "rgba(120,100,60,.055)";
     c.lineWidth = 1 / this.scale;
     c.beginPath();
-    for (let x = 0; x <= 1000; x += 100) { c.moveTo(x, 0); c.lineTo(x, 620); }
-    for (let y = 0; y <= 620; y += 100) { c.moveTo(0, y); c.lineTo(1000, y); }
+    const gx0 = Math.floor(-this.ox / this.scale / 100) * 100;
+    const gx1 = Math.ceil((this.w - this.ox) / this.scale / 100) * 100;
+    const gy0 = Math.floor(-this.oy / this.scale / 100) * 100;
+    const gy1 = Math.ceil((this.h - this.oy) / this.scale / 100) * 100;
+    for (let x = gx0; x <= gx1; x += 100) { c.moveTo(x, gy0); c.lineTo(x, gy1); }
+    for (let y = gy0; y <= gy1; y += 100) { c.moveTo(gx0, y); c.lineTo(gx1, y); }
     c.stroke();
 
     if (!this.items.length) return;
