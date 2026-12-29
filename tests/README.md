@@ -29,4 +29,4 @@ node tests/browser/verify.js
 
 - 用例：全部范例 + 冒烟（数据/图像）+ T1-T15 定向验证（`tests/browser/build-cases.js` 生成）。
 - 依赖：Edge 或 Chrome（脚本自动探测常见安装路径）。
-- 注意：在 DSH 沙箱环境中，浏览器无头进程需要「完全权限」批准才能运行；在普通终端（PowerShell/CMD）中直接运行即可，无此限制。
+- 注意：在某些受限终端（如沙箱环境）中，浏览器无头进程可能需要额外授权才能运行；在普通终端（PowerShell/CMD）中直接运行即可，无此限制。

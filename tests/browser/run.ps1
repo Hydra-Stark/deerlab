@@ -13,12 +13,12 @@ if (-not $edge) { throw 'No Edge or Chrome found; edit $edgeCandidates in this s
 
 $root = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
 $audit = Join-Path $root '_audit'
-$node = Get-Command node -ErrorAction SilentlyContinue
-if ($node) { $node = $node.Source }
-else {
-  $node = 'node'
-  if (-not (Test-Path $node)) { throw 'node not found; install Node.js or edit the path in this script' }
+$node = $env:DEERLAB_NODE
+if (-not $node) {
+  $cmd = Get-Command node -ErrorAction SilentlyContinue
+  if ($cmd) { $node = $cmd.Source }
 }
+if (-not $node) { throw 'node not found. Install Node.js (add to PATH) or set env DEERLAB_NODE to the node.exe full path' }
 & $node (Join-Path $PSScriptRoot 'build-cases.js')
 $urls = @(Get-Content (Join-Path $audit 'urls.txt') -Encoding UTF8)
 $outDir = Join-Path $audit 'dumps-browser'
