@@ -4,9 +4,12 @@
 
 **DeerLab v3.6** · 纯静态网站，无外部依赖、无需联网、无 `eval`，双击即可运行。
 
+🌐 **在线体验**：<https://hydra-stark.github.io/deerlab/> · 仓库：<https://github.com/Hydra-Stark/deerlab> · [![Deploy](https://github.com/Hydra-Stark/deerlab/actions/workflows/pages.yml/badge.svg)](https://github.com/Hydra-Stark/deerlab/actions)
+
 ## 快速开始
 
-- 双击 `DeerLab/deerlab.html`（或发布到任意静态托管平台）
+- 在线打开：<https://hydra-stark.github.io/deerlab/>
+- 或双击 `DeerLab/deerlab.html`（可离线使用）
 - 从首页进入「图像实验室」或「数据实验室」
 - 新手建议：首页 →「范例与上手」→ 5 分钟实验 → 查阅《使用指南》
 
@@ -35,10 +38,24 @@ node tests/run-tests.js          # 单元测试（退出码 0 = 通过）
 # 浏览器回归见 tests/README.md
 ```
 
-## 发布
+## 部署
 
-按 [docs/DeerLab发布方案.md](docs/DeerLab发布方案.md) 的阶段 0-5 执行；最小路径：修完断链后把 `DeerLab/` 文件夹拖到 Vercel/Netlify 即可上线。
+站点通过 **GitHub Pages** 自动部署：推送到 `main` 分支后，GitHub Actions 先运行单元测试（`node tests/run-tests.js`），通过后部署到 <https://hydra-stark.github.io/deerlab/>。本地预览直接双击 `DeerLab/deerlab.html` 即可。详细步骤见 [docs/DeerLab发布方案.md](docs/DeerLab发布方案.md)。
+
+```powershell
+# 日常更新流程
+node tests/run-tests.js
+git add -A
+git commit -m "改动说明"
+git push origin main      # 自动触发测试 + 部署
+```
+
+## 许可
+
+- **程序代码**（`DeerLab/` 中的 HTML/CSS/JavaScript 代码、`tests/`、`setup-git.ps1` 等）：[MIT License](LICENSE)
+- **文档与教学内容**（`README.md`、`docs/`、《使用指南》、《范例与上手》的文字说明等）：[CC BY 4.0](LICENSE-CONTENT.md)
 
 ## 版本历史
 
 - v3.6（2026-12-27）：21 项 BUG 修复（停止/等待语义、静默错误治理、翻译器冲突、非法数字报错等）+ 首页排版调整 + 测试套件固化 + 发布前整理（favicon、meta/OG、404）。详见 docs/DeerLab发布方案.md 的「修复记录」。
+- 2026-12-30：上线 GitHub Pages（Hydra-Stark/deerlab）；新增 MIT / CC BY 4.0 许可、CI 测试门禁。
