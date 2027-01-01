@@ -129,6 +129,70 @@ async function main() {
   parseProgram('如果 x > 0: 输出 1');
   check('单行块语句产生警告', api.PARSE_WARNS.some(w => /块语句/.test(w.text)), JSON.stringify(api.PARSE_WARNS));
 
+  section('草稿落盘与覆盖保护（v3.6.1 防回归）');
+  localStorage.removeItem(api.DRAFT_KEY);
+  localStorage.removeItem(api.DRAFT_BACKUP_KEY);
+  api.state.mode = 'data';
+  api.state.draftDirty = true;
+  api.TA.value = '设 草稿甲 = 1';
+  api.state.monitors = [{ name: '草稿甲', value: 1 }];
+  const saved01 = api.saveDraft(false);
+  const drafts01 = api.readDrafts();
+  check('saveDraft 写入代码、变量并清除 dirty', saved01 === true && drafts01.data.code === '设 草稿甲 = 1' && drafts01.data.vars.length === 1 && api.state.draftDirty === false);
+  check('loadDraft 能读回同一模式的草稿', api.loadDraft('data') && api.loadDraft('data').code === '设 草稿甲 = 1');
+  api.state.draftDirty = true;
+  api.TA.value = '设 草稿乙 = 2';
+  check('flushDraft 立即写入 dirty 草稿', api.flushDraft() === true && api.readDrafts().data.code === '设 草稿乙 = 2');
+  check('flushDraft 在无修改时不重复写盘', api.flushDraft() === false);
+
+  let asked = '';
+  const realConfirm = global.confirm;
+  global.confirm = m => { asked = String(m); return false; };
+  api.state.mode = 'data';
+  api.state.draftDirty = true;
+  api.TA.value = '设 未保存 = 3';
+  check('覆盖前有草稿/未保存修改时弹确认，取消返回 false', api.confirmReplaceDraft('data', '设 来者 = 0', '载入范例「测试」') === false && /覆盖/.test(asked) && /载入范例/.test(asked), asked);
+  global.confirm = () => true;
+  check('用户确认后放行覆盖', api.confirmReplaceDraft('data', '设 来者 = 0', '载入范例「测试」') === true);
+  global.confirm = realConfirm;
+  check('目标模式没有草稿也没有未保存修改时不打扰', api.confirmReplaceDraft('image', '新代码', '载入') === true);
+
+  api.state.draftDirty = false;
+  api.state.monitors = [];
+  api.TA.value = '设 屏幕值 = 4';
+  const bkOk = api.draftBackupSave('data', '设 新范例 = 0', '测试范例');
+  const bk01 = api.readDraftBackup();
+  check('覆盖前把旧草稿存入备份槽', bkOk === true && bk01 && bk01.mode === 'data' && bk01.code === '设 草稿乙 = 2' && bk01.label === '测试范例', JSON.stringify(bk01));
+  api.state.draftDirty = true;
+  api.TA.value = '设 屏幕上的未保存 = 5';
+  api.state.monitors = [{ name: '屏幕上的未保存', value: 5 }];
+  api.draftBackupSave('data', '设 新范例 = 0', '再次覆盖');
+  const bk02 = api.readDraftBackup();
+  check('屏幕上尚未落盘的修改优先进入备份', bk02 && bk02.code === '设 屏幕上的未保存 = 5' && bk02.vars.length === 1, JSON.stringify(bk02));
+  localStorage.removeItem(api.DRAFT_BACKUP_KEY);
+  localStorage.removeItem(api.DRAFT_KEY);
+  api.state.draftDirty = false;
+
+  section('代码编辑区局部字号缩放（v3.6.1）');
+  check('字号范围 11–26px，默认 13px', api.edFontNorm(1) === 11 && api.edFontNorm(99) === 26 && api.edFontNorm('abc') === 13 && api.ED_FONT_DEF === 13);
+  localStorage.removeItem(api.ED_FONT_KEY);
+  check('没有保存过偏好时用默认 13px', api.edFontRead() === 13);
+  api.edFontApply(16, true);
+  check('应用字号会写入偏好并更新当前值', api.edFontGet === 16 && localStorage.getItem(api.ED_FONT_KEY) === '16');
+  check('读取偏好恢复为 16px', api.edFontRead() === 16);
+  api.edFontStep(1);
+  check('快捷键步进 +1 → 17px', api.edFontGet === 17);
+  api.edFontStep(100);
+  check('字号上限 26px', api.edFontGet === 26);
+  api.edFontApply(api.ED_FONT_DEF, true);
+  check('恢复默认 13px', api.edFontGet === 13 && api.edFontRead() === 13);
+
+  section('发布页面结构防回归（v3.6.1）');
+  const guideHtml = fs.readFileSync(path.join(SITE_DIR, '使用指南.html'), 'utf8');
+  const guideTables = [...guideHtml.matchAll(/<table\b/g)];
+  const allWrapped = guideTables.length > 0 && guideTables.every(m => /<div class="tbl-scroll">\s*$/.test(guideHtml.slice(Math.max(0, m.index - 80), m.index)));
+  check(`《使用指南》全部 ${guideTables.length} 张表都在 .tbl-scroll 容器内（不再撑宽页面）`, allWrapped);
+
   console.log('\n==============================');
   console.log('PASS ' + pass + '  /  FAIL ' + fail);
   console.log('==============================');

@@ -98,7 +98,11 @@ function loadApp() {
     }
   }
 
-  const api = new Function(src + '\n;return { parseProgram, translateCode, lex, Interp, RT, checkProbability, checkNonNegInt, BUILTINS, FUNC_ARITY, MODEL_DOCS, AUTO_ITEMS, HINTS, chart, gfx, state, CODE_IMAGE, CODE_DATA, get PARSE_WARNS() { return PARSE_WARNS; } };')();
+  const api = new Function(src + '\n;return { parseProgram, translateCode, lex, Interp, RT, checkProbability, checkNonNegInt, BUILTINS, FUNC_ARITY, MODEL_DOCS, AUTO_ITEMS, HINTS, chart, gfx, state, CODE_IMAGE, CODE_DATA, get PARSE_WARNS() { return PARSE_WARNS; },\n' +
+    '  TA, DRAFT_KEY, DRAFT_BACKUP_KEY, ED_FONT_KEY, ED_FONT_DEF, ED_FONT_MIN, ED_FONT_MAX,\n' +
+    '  saveDraft, readDrafts, loadDraft, flushDraft, readDraftBackup, draftBackupSave, confirmReplaceDraft, updateBackupButton, restoreDraftBackup,\n' +
+    '  edFontNorm, edFontApply, edFontRead, edFontStep, edMetrics, get edFontGet() { return edFontPx; },\n' +
+    '  get DRAFT_KEY_VALUE() { return DRAFT_KEY; }, get ED_FONT_KEY_VALUE() { return ED_FONT_KEY; } };')();
   api._src = src;
   return api;
 }

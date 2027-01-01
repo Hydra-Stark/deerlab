@@ -20,7 +20,7 @@
   --line2:#e2dac9;
   --ink:#2f2c26;
   --ink2:#6d6759;
-  --ink3:#a49d8e;
+  --ink3:#6f695c;
   --accent:#b3703f;
   --accent-soft:#f7ebdd;
   --green:#5c8a72;
@@ -135,14 +135,14 @@ input{font-family:inherit;}
 .card:hover .go{color:var(--accent);transform:translateX(2px);}
 
 .keyhint{
-  margin-top:26px;text-align:center;font-size:10.5px;
+  margin-top:26px;text-align:center;font-size:12px;
   color:var(--ink3);letter-spacing:.5px;font-family:var(--mono);
 }
 .quote{
   margin-top:16px;padding-top:18px;
   border-top:1px solid var(--line);
   text-align:center;color:var(--ink3);
-  font-size:11px;line-height:1.95;letter-spacing:.3px;
+  font-size:12px;line-height:1.95;letter-spacing:.3px;
 }
 .quote p{margin:0;}
 .quote p + p{margin-top:2px;}
@@ -178,7 +178,14 @@ input{font-family:inherit;}
 .mode-tag.data{color:#4e7a62;background:#edf2ea;}
 
 .toolbar{margin-left:auto;display:flex;align-items:center;gap:7px;}
-@media(max-width:1020px){
+/* 中等宽度（761–1250px）：顶栏自动换行，保证所有控件都完整可见、可点，
+   不再出现「1021–1244px 被 body 裁掉又无法滚动」的空档。
+   更窄的手机宽度暂不适配，保持原来的单行可横向滑动行为。 */
+@media(min-width:761px) and (max-width:1250px){
+  .topbar{height:auto;min-height:52px;flex-wrap:wrap;gap:6px 10px;padding:6px 10px;}
+  .toolbar{flex:1 1 100%;min-width:0;margin-left:0;flex-wrap:wrap;row-gap:5px;column-gap:7px;justify-content:flex-start;}
+}
+@media(max-width:760px){
   .topbar{gap:6px;padding:0 8px;}
   .toolbar{flex:1 1 auto;min-width:0;margin-left:4px;overflow-x:auto;overflow-y:hidden;padding:2px 0;scrollbar-width:none;}
   .toolbar::-webkit-scrollbar{display:none;}
@@ -270,7 +277,15 @@ select.ex:hover{border-color:#d5cbb4;}
 .pane-head .mini:hover,.chart-head .mini:hover{background:var(--bg-soft);color:var(--ink);}
 .pane-head .mini:disabled,.chart-head .mini:disabled{opacity:.35;cursor:default;background:#fff;}
 .pane-head .mini.on,.chart-head .mini.on{color:var(--accent);border-color:#e0c7ab;background:var(--accent-soft);}
-.save-state{margin-left:auto;font-size:10px;color:var(--ink3);white-space:nowrap;letter-spacing:.2px;}
+/* 仅代码编辑区的局部字号缩放控件 */
+.ed-zoom{display:inline-flex;align-items:center;gap:1px;margin-left:2px;flex:none;}
+.ed-zoom .mini{height:22px;}
+.ed-zoom-val{border:0;background:transparent;font:10.5px var(--mono);color:var(--ink2);min-width:32px;padding:0 1px;line-height:1;cursor:pointer;white-space:nowrap;}
+.ed-zoom-val:hover{color:var(--accent);}
+[hidden]{display:none !important;}
+/* 键盘焦点可见（鼠标点击不出现） */
+button:focus-visible,a:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.save-state{margin-left:auto;font-size:11px;color:var(--ink3);white-space:nowrap;letter-spacing:.2px;}
 @media(max-width:760px){
   .save-state{display:none;}
   #btnUndo{margin-left:auto;}
@@ -283,7 +298,7 @@ select.ex:hover{border-color:#d5cbb4;}
   padding:7px 11px;border-bottom:1px solid var(--line);background:#fcfaf4;
 }
 .varsbar.show{display:flex;}
-.vb-label{font-size:10.5px;color:var(--ink3);letter-spacing:.4px;padding-top:5px;flex:none;}
+.vb-label{font-size:11.5px;color:var(--ink3);letter-spacing:.4px;padding-top:5px;flex:none;}
 .vb-list{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0;}
 .vb-chip{
   display:inline-flex;align-items:center;gap:2px;
@@ -303,26 +318,26 @@ select.ex:hover{border-color:#d5cbb4;}
 .vb-chip .x:hover{background:#f7e9e4;color:#c2603f;}
 .vb-add{
   border:1px dashed var(--line2);background:transparent;border-radius:6px;
-  font-size:10.5px;color:var(--ink3);padding:3px 8px;flex:none;transition:.15s;
+  font-size:11.5px;color:var(--ink3);padding:3px 8px;flex:none;transition:.15s;
 }
 .vb-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
 
-/* 编辑器 */
-.editor{flex:1;min-height:0;display:flex;background:#fffefb;position:relative;}
+/* 编辑器：--ed-fs / --ed-lh 是「仅代码编辑区」的局部字号缩放变量（JS 的 edFontApply 设置） */
+.editor{flex:1;min-height:0;display:flex;background:#fffefb;position:relative;--ed-fs:13px;--ed-lh:22px;}
 .gutter{
-  width:44px;flex:none;overflow:hidden;position:relative;
+  width:var(--gutter-w,44px);flex:none;overflow:hidden;position:relative;
   border-right:1px solid #f4eee2;background:#fdfbf6;
 }
 .gutter-inner{
   position:absolute;top:0;right:0;left:0;padding:16px 7px 40px 0;text-align:right;
-  font:13px/22px var(--mono);color:#cdc5b3;will-change:transform;
+  font:var(--ed-fs,13px)/var(--ed-lh,22px) var(--mono);color:#948b78;will-change:transform;
 }
-.gutter-inner span{display:block;height:22px;transition:color .15s;}
+.gutter-inner span{display:block;height:var(--ed-lh,22px);transition:color .15s;}
 .gutter-inner span.cur{color:var(--accent);font-weight:600;}
 .codebox{position:relative;flex:1;min-width:0;overflow:hidden;}
 .hl,.ta{
   position:absolute;inset:0;margin:0;padding:16px 18px 40px;
-  font:13px/22px var(--mono);
+  font:var(--ed-fs,13px)/var(--ed-lh,22px) var(--mono);
   border:0;outline:0;white-space:pre;overflow:auto;tab-size:4;
   word-break:normal;letter-spacing:0;
 }
@@ -331,7 +346,7 @@ select.ex:hover{border-color:#d5cbb4;}
 }
 /* 当前行 / 定位行：整行底色，闪烁提示 */
 .cur-bg{
-  position:absolute;left:0;right:0;height:22px;display:none;z-index:-1;
+  position:absolute;left:0;right:0;height:var(--ed-lh,22px);display:none;z-index:-1;
   background:rgba(179,112,63,.11);border-left:2px solid rgba(179,112,63,.55);
   pointer-events:none;
 }
@@ -342,7 +357,7 @@ select.ex:hover{border-color:#d5cbb4;}
   100%{background:rgba(179,112,63,.11);}
 }
 .ig-wrap{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;}
-.ig-wrap i{position:absolute;width:1px;height:22px;background:rgba(168,146,104,.36);}
+.ig-wrap i{position:absolute;width:1px;height:var(--ed-lh,22px);background:rgba(168,146,104,.36);}
 .ig-wrap i.lv2{background:rgba(168,146,104,.20);}
 .ta{color:transparent;background:transparent;caret-color:var(--accent);resize:none;z-index:2;}
 .ta::selection{background:rgba(179,112,63,.2);}
@@ -350,7 +365,7 @@ select.ex:hover{border-color:#d5cbb4;}
 .hl::-webkit-scrollbar-thumb,.ta::-webkit-scrollbar-thumb{background:#e3dbc9;border-radius:9px;border:2px solid #fffefb;}
 .hl::-webkit-scrollbar-track,.ta::-webkit-scrollbar-track{background:transparent;}
 
-.tok-c{color:#a8a08c;font-style:italic;}
+.tok-c{color:#766f62;font-style:italic;}
 .tok-k{color:#a4572c;font-weight:600;}
 .tok-s{color:#5d7f4f;}
 .tok-n{color:#4a6ec9;}
@@ -361,7 +376,7 @@ select.ex:hover{border-color:#d5cbb4;}
 .ta-mirror{
   position:absolute;left:0;top:0;margin:0;border:0;
   visibility:hidden;pointer-events:none;white-space:pre;overflow:visible;z-index:-1;
-  font:13px/22px var(--mono);padding:16px 18px 40px;letter-spacing:0;tab-size:4;
+  font:var(--ed-fs,13px)/var(--ed-lh,22px) var(--mono);padding:16px 18px 40px;letter-spacing:0;tab-size:4;
 }
 .ac{
   position:fixed;z-index:60;display:none;
@@ -376,14 +391,14 @@ select.ex:hover{border-color:#d5cbb4;}
 .ac-row:hover{background:#faf5eb;}
 .ac-row.sel{background:var(--accent-soft);}
 .ac-kind{
-  flex:none;font-size:9px;line-height:1.55;color:var(--ink3);
+  flex:none;font-size:10.5px;line-height:1.55;color:var(--ink3);
   border:1px solid var(--line);border-radius:4px;padding:0 4px;background:#fffdf8;
 }
 .ac-zh{font-family:var(--mono);font-size:11.5px;font-weight:600;color:#3a362e;white-space:nowrap;}
-.ac-en{font-family:var(--mono);font-size:10.5px;color:#7a5aa8;white-space:nowrap;}
+.ac-en{font-family:var(--mono);font-size:11.5px;color:#7a5aa8;white-space:nowrap;}
 .ac-en:empty{display:none;}
 .ac-desc{
-  margin-left:auto;font-size:10.5px;color:var(--ink3);text-align:right;
+  margin-left:auto;font-size:11.5px;color:var(--ink3);text-align:right;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:54%;
 }
 .ac-foot{
@@ -411,9 +426,9 @@ select.ex:hover{border-color:#d5cbb4;}
   scrollbar-color:transparent transparent;
 }
 .pane-foot::-webkit-scrollbar{display:none;}
-.pane-foot .hint{font-size:10px;color:var(--ink3);letter-spacing:.2px;flex:none;}
+.pane-foot .hint{font-size:11.5px;color:var(--ink3);letter-spacing:.2px;flex:none;}
 .chip-k{
-  flex:none;font-family:var(--mono);font-size:10px;color:#8a8477;
+  flex:none;font-family:var(--mono);font-size:11px;color:#6f695c;
   background:#fff;border:1px solid var(--line);border-radius:4px;
   padding:1px 4px;white-space:nowrap;transition:.14s;
   touch-action:manipulation;
@@ -435,7 +450,7 @@ select.ex:hover{border-color:#d5cbb4;}
   padding:6px 9px;border-bottom:1px solid var(--line);background:#fcfaf4;
   position:relative;z-index:6;min-height:34px;
 }
-.axisbar label{display:flex;align-items:center;gap:3px;font-size:9.5px;color:var(--ink3);white-space:nowrap;}
+.axisbar label{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--ink3);white-space:nowrap;}
 .axisbar select{
   max-width:92px;border:1px solid var(--line2);border-radius:5px;background:#fffefb;
   color:var(--ink2);font:10px var(--sans);padding:3px 4px;outline:none;cursor:pointer;
@@ -483,7 +498,7 @@ select.ex:hover{border-color:#d5cbb4;}
 .var-float.vf-off{display:none !important;}
 .vf-head{
   position:relative;
-  font-size:9.5px;letter-spacing:.8px;color:var(--ink3);
+  font-size:11px;letter-spacing:.8px;color:var(--ink3);
   padding:7px 8px 6px 10px;border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;gap:4px;
   user-select:none;-webkit-user-select:none;
@@ -512,7 +527,7 @@ select.ex:hover{border-color:#d5cbb4;}
   font-family:var(--mono);font-size:11.5px;color:var(--blue);
   font-variant-numeric:tabular-nums;white-space:nowrap;
 }
-.vf-empty{font-size:10px;color:var(--ink3);padding:6px 5px 7px;line-height:1.6;}
+.vf-empty{font-size:11.5px;color:var(--ink3);padding:6px 5px 7px;line-height:1.6;}
 
 .console{
   flex:0 0 34%;min-height:92px;
@@ -524,7 +539,7 @@ select.ex:hover{border-color:#d5cbb4;}
 .app[data-mode="data"] .console{flex:0 0 32%;}
 .console .ln{white-space:pre-wrap;word-break:break-word;animation:fin .2s ease-out;}
 @keyframes fin{from{opacity:0;transform:translateY(2px);}to{opacity:1;transform:none;}}
-.console .ln.sys{color:#a8a08c;font-style:italic;}
+.console .ln.sys{color:#766f62;font-style:italic;}
 .console .ln.err{color:#c0503a;}
 .console .ln.warn{color:#9c7416;background:rgba(201,162,39,.075);border-left:2px solid rgba(201,162,39,.55);padding-left:7px;margin-left:-9px;border-radius:2px;}
 .console .ln.ok{color:#5c8a72;}
@@ -536,7 +551,7 @@ select.ex:hover{border-color:#d5cbb4;}
 .chart-dock.show{display:block;}
 #chartToggle{
   writing-mode:vertical-rl;letter-spacing:3px;
-  font-size:10.5px;color:#7d7666;
+  font-size:11.5px;color:#6f695c;
   background:var(--panel);border:1px solid var(--line2);border-right:0;
   border-radius:8px 0 0 8px;padding:13px 6px;transition:.18s;
   box-shadow:-2px 0 10px -6px rgba(120,95,50,.3);
@@ -558,21 +573,21 @@ select.ex:hover{border-color:#d5cbb4;}
   padding:0 13px;border-bottom:1px solid var(--line);
 }
 .chart-head .t{font-size:12px;font-weight:600;letter-spacing:.2px;white-space:nowrap;}
-.chart-head .s{font-size:10px;color:var(--ink3);margin-left:auto;white-space:nowrap;}
+.chart-head .s{font-size:11px;color:var(--ink3);margin-left:auto;white-space:nowrap;}
 .chart-body{flex:1;min-height:0;position:relative;}
 #chartCv{width:100%;height:100%;display:block;}
 .chart-legend{
   flex:none;padding:9px 13px 13px;border-top:1px solid var(--line);
   display:flex;flex-wrap:wrap;gap:8px 12px;max-height:96px;overflow:auto;
 }
-.lg-item{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--ink2);}
+.lg-item{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;color:var(--ink2);}
 .lg-item i{width:8px;height:8px;border-radius:2px;display:block;}
 .lg-item svg{flex:none;display:block;overflow:visible;}
 .lg-item b{font-weight:500;color:var(--ink);}
 .axis-tag{font-size:8px;line-height:1.3;color:var(--blue);border:1px solid rgba(74,110,201,.35);border-radius:3px;padding:0 3px;margin-left:2px;}
-.lg-empty{font-size:10px;color:var(--ink3);line-height:1.7;}
+.lg-empty{font-size:11.5px;color:var(--ink3);line-height:1.7;}
 .seg.mini{padding:2px;margin-left:auto;}
-.seg.mini button{padding:2px 6px;font-size:10px;}
+.seg.mini button{padding:2px 6px;font-size:11px;}
 .chart-head .seg.mini + .s{margin-left:6px;}
 
 .toast{
@@ -627,7 +642,7 @@ select.ex:hover{border-color:#d5cbb4;}
 
 .guide-link{
   display:block;text-align:center;margin-top:11px;
-  font-size:11.5px;color:var(--accent);text-decoration:none;letter-spacing:.3px;opacity:.85;
+font-size:12.5px;color:#8f552b;text-decoration:none;letter-spacing:.3px;opacity:1;
 }
 .guide-link:hover{opacity:1;text-decoration:underline;}
 
@@ -670,7 +685,7 @@ select.ex:hover{border-color:#d5cbb4;}
 .doc-tab{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:4px 10px;font-size:11.5px;color:var(--ink2);}
 .doc-tab:hover,.doc-tab.on{background:var(--accent-soft);border-color:rgba(179,112,63,.4);color:var(--accent);}
 .doc-foot{padding:10px 20px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none;}
-.doc-foot .note{font-size:10.5px;color:var(--ink3);line-height:1.5;}
+.doc-foot .note{font-size:11.5px;color:var(--ink3);line-height:1.5;}
 .doc-foot button{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:6px 14px;font-size:12px;color:var(--ink2);}
 .doc-foot button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
 .model-link{color:var(--accent);border-bottom:1px dotted rgba(179,112,63,.6);cursor:pointer;}
@@ -749,7 +764,7 @@ body.fs-open{overflow:hidden;}
 .stat-eq{font-family:var(--mono);font-size:13px;color:var(--ink);background:#fbf7ee;border:1px solid var(--line);border-radius:8px;padding:8px 11px;margin-bottom:7px;overflow-x:auto;white-space:nowrap;}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:6px 0;}
 .stat-cell{background:#fdfbf6;border:1px solid var(--line);border-radius:8px;padding:7px 9px;}
-.stat-cell .k{font-size:9.5px;color:var(--ink3);letter-spacing:.3px;margin-bottom:1px;}
+.stat-cell .k{font-size:10.5px;color:var(--ink3);letter-spacing:.3px;margin-bottom:1px;}
 .stat-cell .v{font-family:var(--mono);font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .stat-sub{font-size:10.5px;color:var(--ink3);margin:7px 0 2px;letter-spacing:.4px;}
 .stat-note{font-size:11px;color:var(--ink3);line-height:1.65;margin-top:6px;}
@@ -778,7 +793,7 @@ body.fs-open{overflow:hidden;}
   cursor:pointer;transition:.14s;display:inline-flex;align-items:center;gap:5px;
 }
 .vp-item:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);}
-.vp-item small{font-family:var(--sans);font-size:10px;color:var(--ink3);}
+.vp-item small{font-family:var(--sans);font-size:11px;color:var(--ink3);}
 .vp-item.on{opacity:.45;cursor:default;pointer-events:none;}
 .vp-custom{display:flex;gap:8px;}
 .vp-custom input{flex:1;min-width:0;font-size:13px;padding:7px 10px !important;}
@@ -794,11 +809,11 @@ body.fs-open{overflow:hidden;}
 }
 .ex-item:last-child{border-bottom:0;}
 .ex-item:hover{background:var(--accent-soft);}
-.ex-item .ex-tag{flex:none;font-size:9.5px;border-radius:4px;padding:1px 5px;border:1px solid var(--line2);color:var(--ink3);}
+.ex-item .ex-tag{flex:none;font-size:10.5px;border-radius:4px;padding:1px 5px;border:1px solid var(--line2);color:var(--ink3);}
 .ex-item .ex-tag.image{color:#3b7a57;border-color:#bcd8c6;background:#f2faf4;}
 .ex-item .ex-tag.data{color:#8a5b32;border-color:#e3c9ad;background:#fbf4ea;}
 .ex-item .ex-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.ex-item .ex-go{flex:none;font-size:10.5px;color:var(--accent);opacity:.75;}
+.ex-item .ex-go{flex:none;font-size:11.5px;color:#8f552b;}
 .dialog.ex .row.ex-foot{align-items:center;justify-content:flex-start;gap:12px;margin-top:4px;flex:none;}
 .ex-run{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);cursor:pointer;user-select:none;}
 .ex-run input{accent-color:var(--accent);}
@@ -818,6 +833,12 @@ body.fs-open{overflow:hidden;}
 .chart-stage #dataCv,#chartPanel #chartCv{cursor:crosshair;}
 .axisbar .zoom-hint{font-size:9.5px;color:var(--ink3);margin-left:auto;white-space:nowrap;}
 @media(max-width:900px){.axisbar .zoom-hint{display:none;}}
+/* 放在 .pane-head / .chart-head 基础规则之后：中等宽度允许标题栏换行，按钮不再溢出被裁 */
+@media(min-width:761px) and (max-width:1250px){
+  .pane-head,.chart-head{height:auto;flex-wrap:wrap;row-gap:4px;padding-top:4px;padding-bottom:4px;}
+  .pane-head{min-height:33px;}
+  .chart-head{min-height:42px;}
+}
 </style>
 <body>
 
@@ -881,34 +902,34 @@ body.fs-open{overflow:hidden;}
 <div class="app hidden" id="app" data-mode="image">
   <header class="topbar">
     <div class="tb-left">
-      <button class="icon-btn" id="btnHome" title="返回首页">
+      <button class="icon-btn" id="btnHome" title="返回首页" aria-label="返回首页">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
       <div class="tb-title">DeerLab <span class="mode-tag" id="modeTag">图像实验室</span></div>
     </div>
     <div class="toolbar">
-      <button class="btn sq" id="btnGuide" title="使用指南">
+      <button class="btn sq" id="btnGuide" title="使用指南" aria-label="使用指南">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v18H6.5A2.5 2.5 0 0 1 4 18.5z"/>
           <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v18h4.5A2.5 2.5 0 0 0 20 18.5z"/>
         </svg>
       </button>
-      <button class="btn sq" id="btnSave" title="保存为 .deer 文件（可选择写入哪些信息）">
+      <button class="btn sq" id="btnSave" title="保存为 .deer 文件（可选择写入哪些信息）" aria-label="保存为 .deer 文件">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
         </svg>
       </button>
-      <button class="btn sq" id="btnOpen" title="导入 .deer / 旧版 .bio / 纯代码文件">
+      <button class="btn sq" id="btnOpen" title="导入 .deer / 旧版 .bio / 纯代码文件" aria-label="导入 .deer 文件">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
         </svg>
       </button>
-      <button class="btn sq" id="btnCsv" title="导出 CSV 数据（曲线与变量，可用 Excel 打开）">
+      <button class="btn sq" id="btnCsv" title="导出 CSV 数据（曲线与变量，可用 Excel 打开）" aria-label="导出 CSV 数据">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 20h16"/>
         </svg>
       </button>
-      <button class="btn sq" id="btnPng" title="导出当前画布 / 趋势图为 PNG 图片">
+      <button class="btn sq" id="btnPng" title="导出当前画布 / 趋势图为 PNG 图片" aria-label="导出 PNG 图片">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-4 4-2-2-5 5"/>
         </svg>
@@ -947,6 +968,12 @@ body.fs-open{overflow:hidden;}
         <button class="mini" id="btnRedo" title="重做 (Ctrl/⌘+Shift+Z)" disabled>↷</button>
         <button class="mini" id="btnClearCode">清空</button>
         <button class="mini" id="btnToPy" title="把代码栏里的中文代码替换为 Python；再次点击恢复中文（可撤销）">转 Python</button>
+        <button class="mini" id="btnRestoreBackup" hidden title="恢复最近一次被范例或导入覆盖前的草稿">恢复草稿</button>
+        <span class="ed-zoom" id="edZoom" role="group" aria-label="代码编辑区字号（只放大代码，不影响图表与输出）">
+          <button class="mini" id="btnEdFontDown" type="button" title="缩小代码字号（Ctrl/⌘ + −）" aria-label="缩小代码字号">A−</button>
+          <button class="ed-zoom-val" id="btnEdFontReset" type="button" title="恢复默认代码字号 13px" aria-label="恢复默认代码字号">13</button>
+          <button class="mini" id="btnEdFontUp" type="button" title="放大代码字号（Ctrl/⌘ + ＋）" aria-label="放大代码字号">A＋</button>
+        </span>
       </div>
 
       <div class="varsbar" id="varsbar">
@@ -979,9 +1006,9 @@ body.fs-open{overflow:hidden;}
       </div>
 
       <div class="stage gfx-stage" id="gfxStage">
-        <canvas id="cv"></canvas>
+        <canvas id="cv" role="img" aria-label="图像实验室画布：显示程序绘制的分子与图形"></canvas>
         <div class="var-float hide" data-vf>
-          <div class="vf-head" title="变量监控栏"><span class="vf-title">变量</span><span class="vf-tools"><button class="vf-close" type="button" title="关闭变量监控栏">×</button><span class="live"></span></span></div>
+          <div class="vf-head" title="变量监控栏"><span class="vf-title">变量</span><span class="vf-tools"><button class="vf-close" type="button" title="关闭变量监控栏" aria-label="关闭变量监控栏">×</button><span class="live"></span></span></div>
           <div class="vf-body"><div class="vf-empty">没有监控变量</div></div>
         </div>
       </div>
@@ -996,15 +1023,15 @@ body.fs-open{overflow:hidden;}
           <label>Y 变换<select class="axis-scale" data-axis="y"><option value="linear">原值</option><option value="log10">log10</option><option value="ln">ln</option><option value="inv">1/y</option></select></label>
           <button class="zoom-reset" type="button" data-cv="dataCv" title="恢复完整范围（双击图表或点「复位缩放」）">↺ 复位缩放</button>
         </div>
-        <canvas id="dataCv"></canvas>
+        <canvas id="dataCv" role="img" aria-label="数据图表：显示采样曲线、直方图、柱状图或散点图"></canvas>
         <div class="var-float hide" data-vf>
-          <div class="vf-head" title="变量监控栏"><span class="vf-title">变量</span><span class="vf-tools"><button class="vf-close" type="button" title="关闭变量监控栏">×</button><span class="live"></span></span></div>
+          <div class="vf-head" title="变量监控栏"><span class="vf-title">变量</span><span class="vf-tools"><button class="vf-close" type="button" title="关闭变量监控栏" aria-label="关闭变量监控栏">×</button><span class="live"></span></span></div>
           <div class="vf-body"><div class="vf-empty">没有监控变量</div></div>
         </div>
         <div class="chart-legend" id="dataLegend"></div>
       </div>
 
-      <div class="console" id="console">
+      <div class="console" id="console" role="log" aria-live="polite" aria-label="运行输出">
         <div class="ln sys">// 准备就绪 · 按 ⌘/Ctrl + Enter 运行</div>
       </div>
     </section>
@@ -1028,14 +1055,14 @@ body.fs-open{overflow:hidden;}
       <label>Y 变换<select class="axis-scale" data-axis="y"><option value="linear">原值</option><option value="log10">log10</option><option value="ln">ln</option><option value="inv">1/y</option></select></label>
       <button class="zoom-reset" type="button" data-cv="chartCv" title="恢复完整范围（双击图表或点「复位缩放」）">↺ 复位缩放</button>
     </div>
-    <div class="chart-body"><canvas id="chartCv"></canvas></div>
+    <div class="chart-body"><canvas id="chartCv" role="img" aria-label="变量趋势图：显示各监控变量随采样轮次的变化"></canvas></div>
     <div class="chart-legend" id="chartLegend">
       <div class="lg-empty">运行后，各采样轮次的变量取值将绘制为折线。</div>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <svg class="lasso" id="lasso" aria-hidden="true"><path id="lassoPath"></path></svg>
 
 <!-- ================= 对话框 ================= -->
@@ -6723,6 +6750,60 @@ function hiLine(line) {
   return out.length ? out : " ";
 }
 
+/* ---------- 代码编辑区局部字号缩放（只影响 #editorWrap 内的行号、高亮层与输入层） ---------- */
+const ED_FONT_KEY = "deerlab.editor.fontsize";
+const ED_FONT_DEF = 13, ED_FONT_MIN = 11, ED_FONT_MAX = 26;
+let edFontPx = ED_FONT_DEF;
+function edFontNorm(v) {
+  v = Math.round(Number(v));
+  if (!isFinite(v)) return ED_FONT_DEF;
+  return Math.min(ED_FONT_MAX, Math.max(ED_FONT_MIN, v));
+}
+function edFontRead() {
+  try {
+    const raw = localStorage.getItem(ED_FONT_KEY);
+    return raw === null ? ED_FONT_DEF : edFontNorm(parseFloat(raw));
+  } catch (e) { return ED_FONT_DEF; }
+}
+/* 编辑区排版度量统一从计算样式读取，字号变化后行高/内边距自动跟随 */
+function edMetrics() {
+  let cs = { };
+  try { cs = getComputedStyle(TA) || {}; } catch (e) { }
+  const lh = parseFloat(cs.lineHeight);
+  const pad = parseFloat(cs.paddingTop);
+  return { lh: (isFinite(lh) && lh > 0) ? lh : 22, pad: (isFinite(pad) && pad >= 0) ? pad : 16 };
+}
+function edFontApply(px, silent) {
+  px = edFontNorm(px);
+  edFontPx = px;
+  const lh = Math.round(px * 22 / 13);
+  const box = $("editorWrap");
+  if (box && box.style && typeof box.style.setProperty === "function") {
+    box.style.setProperty("--ed-fs", px + "px");
+    box.style.setProperty("--ed-lh", lh + "px");
+    box.style.setProperty("--gutter-w", Math.max(44, Math.round(44 * px / 13)) + "px");
+  }
+  const val = $("edFontVal");
+  if (val) val.textContent = String(px);
+  const rst = $("btnEdFontReset");
+  if (rst) { rst.textContent = px + "px"; rst.title = "恢复默认代码字号 " + ED_FONT_DEF + "px"; rst.setAttribute("aria-label", "恢复默认代码字号（当前 " + px + "px）"); }
+  _spaceW = 0;                 // 字号变了，缩进参考线用的字符宽度缓存必须失效
+  try { localStorage.setItem(ED_FONT_KEY, String(px)); } catch (e) { }
+  if (typeof renderCode === "function") renderCode();
+  syncCurLineBg();
+  if (typeof hideAuto === "function") hideAuto();
+  if (!silent) toast("代码字号 " + px + "px（只影响代码编辑区）");
+  return px;
+}
+function edFontStep(d) {
+  const next = Math.min(ED_FONT_MAX, Math.max(ED_FONT_MIN, edFontPx + d));
+  if (next === edFontPx) {
+    toast("代码字号已是" + (d > 0 ? "最大 " : "最小 ") + (d > 0 ? ED_FONT_MAX : ED_FONT_MIN) + "px");
+    return next;
+  }
+  return edFontApply(next, false);
+}
+
 let _spaceW = 0;
 function spaceWidth() {
   if (_spaceW) return _spaceW;
@@ -6741,6 +6822,7 @@ function renderCode() {
   const src = TA.value;
   const lines = src.split("\n");
   const sw = spaceWidth();
+  const em = edMetrics();
   // 代码变短后，原先定位/运行停留的行号可能已超出总行数：清掉高亮
   if (state.curLine >= lines.length) state.curLine = -1;
   let h = "", guides = "";
@@ -6753,7 +6835,7 @@ function renderCode() {
       const lv = Math.min(12, Math.floor(lead / 4));
       for (let k = 0; k < lv; k++) {
         const x = 18 + k * 4 * sw;
-        guides += `<i${k ? ' class="lv2"' : ""} style="left:${x.toFixed(1)}px;top:${16 + i * 22}px"></i>`;
+        guides += `<i${k ? ' class="lv2"' : ""} style="left:${x.toFixed(1)}px;top:${(em.pad + i * em.lh).toFixed(1)}px"></i>`;
       }
     }
   }
@@ -6800,8 +6882,9 @@ function syncCurLineBg() {
     bg.className = "cur-bg";
     HL.appendChild(bg);
   }
+  const em = edMetrics();
   bg.style.display = "block";
-  bg.style.top = (16 + state.curLine * 22) + "px";
+  bg.style.top = (em.pad + state.curLine * em.lh) + "px";
 }
 
 function setCurLine(n) {
@@ -6827,8 +6910,9 @@ function gotoCodeLine(n) {
     const end = start + lines[ln - 1].length;
     try { TA.focus({ preventScroll: true }); } catch (e) { try { TA.focus(); } catch (e2) { } }
     try { TA.setSelectionRange(start, end); } catch (e) { }
-    const top = 16 + (ln - 1) * 22;
-    TA.scrollTop = Math.max(0, top - TA.clientHeight / 2 + 11);
+    const em = edMetrics();
+    const top = em.pad + (ln - 1) * em.lh;
+    TA.scrollTop = Math.max(0, top - TA.clientHeight / 2 + em.lh / 2);
     TA.scrollLeft = 0;
     syncCurLineBg();
     scheduleSync();
@@ -6919,7 +7003,7 @@ function readDrafts() {
 }
 let draftFailNotified = false;
 function saveDraft(force) {
-  if ($("app").classList.contains("hidden")) return false;
+  /* 不因 #app 已隐藏而拒绝保存：返回首页前会主动 flush；页面卸载时也要能把 dirty 内容写回 */
   if (!force && !state.draftDirty) return false;
   try {
     const all = readDrafts();
@@ -6947,6 +7031,74 @@ function loadDraft(mode) {
   const d = all[mode];
   if (d && typeof d.code === "string" && d.code.trim()) return d;
   return null;
+}
+/* 把当前编辑缓冲区的未保存修改立即写入草稿；返回是否写了盘 */
+function flushDraft() {
+  if (!state.draftDirty) return false;
+  return saveDraft(true);
+}
+
+/* ---------- 覆盖前保护：确认 + 上一版草稿备份（可点编辑栏「恢复草稿」找回） ---------- */
+const DRAFT_BACKUP_KEY = "deerlab.draftbackup.v1";
+function readDraftBackup() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_BACKUP_KEY) || "null");
+    if (!d || typeof d.code !== "string" || !d.code.trim()) return null;
+    if (d.mode !== "data" && d.mode !== "image") d.mode = "image";
+    return d;
+  } catch (e) { return null; }
+}
+function updateBackupButton() {
+  const b = $("btnRestoreBackup");
+  if (!b) return;
+  const d = readDraftBackup();
+  try { b.hidden = !d; } catch (e) { }
+  if (d) b.title = "恢复最近一次被覆盖的" + (d.mode === "data" ? "数据实验室" : "图像实验室") + "草稿（" + hhmm(d.savedAt || d.ts) + "）";
+}
+/* 载入范例/文件/链接代码之前：若屏幕上有未保存修改、或该模式已有不同的自动保存草稿，先询问 */
+function confirmReplaceDraft(targetMode, incomingCode, actionLabel) {
+  const all = readDrafts();
+  const saved = all[targetMode];
+  const hasSaved = !!(saved && typeof saved.code === "string" && saved.code.trim() && saved.code !== incomingCode);
+  const appVisible = !$("app").classList.contains("hidden");
+  const hasDirty = appVisible && state.mode === targetMode && state.draftDirty && TA.value !== incomingCode;
+  if (!hasSaved && !hasDirty) return true;
+  const modeName = targetMode === "data" ? "数据实验室" : "图像实验室";
+  const when = hasSaved && saved.ts ? "（" + hhmm(saved.ts) + " 自动保存）" : "";
+  return confirm("当前" + modeName + "有一份将被覆盖的草稿" + when + "。\n" + actionLabel + "会覆盖它。\n\n确定继续吗？点「取消」保留当前草稿。");
+}
+/* 覆盖发生前把旧内容放进单级备份槽（localStorage）；返回是否成功保存了备份 */
+function draftBackupSave(targetMode, incomingCode, label) {
+  try {
+    const saved = readDrafts()[targetMode];
+    const appVisible = !$("app").classList.contains("hidden");
+    const curHere = appVisible && state.mode === targetMode;
+    let old = null;
+    if (curHere && state.draftDirty && TA.value !== incomingCode) {
+      old = { code: TA.value, vars: state.monitors.map(m => ({ name: m.name, value: m.value })), ts: Date.now() };
+    } else if (saved && typeof saved.code === "string" && saved.code.trim() && saved.code !== incomingCode) {
+      old = { code: saved.code, vars: saved.vars || [], ts: saved.ts || Date.now() };
+    }
+    if (!old || !String(old.code || "").trim()) return false;
+    localStorage.setItem(DRAFT_BACKUP_KEY, JSON.stringify({
+      mode: targetMode, code: old.code, vars: old.vars || [],
+      ts: old.ts || Date.now(), savedAt: Date.now(), label: label || ""
+    }));
+    updateBackupButton();
+    return true;
+  } catch (e) { return false; }
+}
+function restoreDraftBackup() {
+  const d = readDraftBackup();
+  if (!d) { toast("没有可恢复的草稿备份"); return; }
+  try { localStorage.removeItem(DRAFT_BACKUP_KEY); } catch (e) { }
+  updateBackupButton();
+  const mode = d.mode === "data" ? "data" : "image";
+  enterApp(mode, { code: d.code, vars: Array.isArray(d.vars) ? d.vars : [], title: "恢复的草稿", label: "恢复的草稿" });
+  /* enterApp 会先 flush 当前屏幕上的内容；恢复后立刻把恢复的代码写成正式草稿，避免旧草稿槽残留 */
+  state.draftDirty = true;
+  saveDraft(true);
+  toast("已恢复被覆盖前的草稿（" + hhmm(d.ts) + "）");
 }
 
 /* ---------- 输入提示：中英文语法自动补全 ---------- */
@@ -7375,9 +7527,20 @@ TA.addEventListener("keydown", e => {
   }
 });
 document.addEventListener("keydown", e => {
-  if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !$("app").classList.contains("hidden")) {
+  const appVisible = !$("app").classList.contains("hidden");
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && appVisible) {
     e.preventDefault();
     runCode();
+    return;
+  }
+  /* 只放大代码编辑区：Ctrl/⌘ + = / - / 0 调整的是代码字号，不做整页缩放 */
+  if (!appVisible || !(e.metaKey || e.ctrlKey) || e.altKey) return;
+  if (document.querySelector(".mask.show")) return;
+  if (e.key === "=" || e.key === "+") { e.preventDefault(); edFontStep(1); }
+  else if (e.key === "-" || e.key === "_") { e.preventDefault(); edFontStep(-1); }
+  else if (e.key === "0") {
+    e.preventDefault();
+    edFontApply(ED_FONT_DEF, false);
   }
 });
 
@@ -7809,7 +7972,7 @@ function addVarChip(name, value) {
     <input class="vb-val" value="${esc(String(value))}" spellcheck="false"/>
     <button class="x" title="删除">×</button>`;
   $("vbList").appendChild(wrap);
-  wrap.querySelector(".x").onclick = () => { wrap.remove(); collectVars(); };
+  wrap.querySelector(".x").onclick = () => { wrap.remove(); state.draftDirty = true; collectVars(); };
   wrap.querySelectorAll("input").forEach(inp => {
     inp.addEventListener("input", () => { state.draftDirty = true; collectVars(); });
     inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
@@ -8504,6 +8667,8 @@ function defaultSpeed(mode) {
 
 function enterApp(mode, preset) {
   if (mode !== "image" && mode !== "data") mode = "image";
+  /* 进入/切换模式会替换整个编辑缓冲区，先把上一个模式的未保存修改落盘 */
+  flushDraft();
   stopRun();
   state.canvasClosed = false;
   state.monitors = [];
@@ -8593,10 +8758,20 @@ function takePendingPayload() {
   } catch (e) { return null; }
 }
 
+/* 取出 URL hash 里的范例负载后立刻从地址栏消费掉。
+   否则刷新时 hash 仍在，会再次套用范例并把用户已保存的修改冲掉。 */
+function takeCodeHash() {
+  const d = decodeCodeHash();
+  if (!d) return null;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
+  return d;
+}
+
 function applyCodeHash(preset) {
-  const d = preset || decodeCodeHash() || takePendingPayload();
+  const d = preset || takeCodeHash() || takePendingPayload();
   if (!d || typeof d.code !== "string") return false;
   const mode = d.mode === "data" ? "data" : "image";
+  const backed = draftBackupSave(mode, d.code, d.title || "范例");
   enterApp(mode, {
     code: d.code,
     vars: Array.isArray(d.vars) ? d.vars : [],
@@ -8604,6 +8779,7 @@ function applyCodeHash(preset) {
     model: d.model || "",
     label: d.title || "范例"
   });
+  if (backed) out("// 原有草稿已备份：需要时可点编辑栏「恢复草稿」找回", "sys");
   if (d.run) setTimeout(() => { if (!state.running) runCode(); }, 360);
   return true;
 }
@@ -8688,7 +8864,14 @@ function buildHints() {
 }
 
 /* ---------- 保存 / 导入 ---------- */
-const APP_VERSION = "3.6";
+const APP_VERSION = "3.6.1";
+/* 版本号按数字段比较（3.6.1 这种三段式不能再用 parseFloat） */
+function versionNum(s) {
+  const m = String(s === undefined || s === null ? "" : s).match(/\d+(?:\.\d+)*/);
+  if (!m) return NaN;
+  const p = m[0].split(".").map(Number);
+  return (p[0] || 0) * 10000 + (p[1] || 0) * 100 + (p[2] || 0);
+}
 function stamp() {
   const d = new Date();
   const pad = n => String(n).padStart(2, "0");
@@ -8912,6 +9095,10 @@ function parseBioHeader(text) {
 function applyFileText(text, fname) {
   const { header: h, code } = parseBioHeader(text);
 
+  const targetMode = (h.mode && ["image", "data"].includes(h.mode)) ? h.mode : state.mode;
+  flushDraft();
+  if (!confirmReplaceDraft(targetMode, code, "导入文件「" + fname + "」")) return;
+  const backed = draftBackupSave(targetMode, code, fname);
   stopRun();
   if (h.mode && ["image", "data"].includes(h.mode) && h.mode !== state.mode) {
     setMode(h.mode);
@@ -8946,8 +9133,8 @@ function applyFileText(text, fname) {
       out(`// 文件语言标记为 ${h.language}；已按中文语法导入，英文函数名可能需要转换`, "sys");
     }
     if (h.created) {
-      const v = parseFloat((h.created.match(/\d+(\.\d+)?/) || [])[0]);
-      if (isFinite(v) && v > parseFloat(APP_VERSION)) out(`// 该文件由 ${h.created} 创建，高于当前版本 ${APP_VERSION}；若语法不兼容请升级 DeerLab`, "sys");
+      const v = versionNum(h.created);
+      if (isFinite(v) && v > versionNum(APP_VERSION)) out(`// 该文件由 ${h.created} 创建，高于当前版本 ${APP_VERSION}；若语法不兼容请升级 DeerLab`, "sys");
     }
     if (h.seed !== null && h.seed !== "" && isFinite(Number(h.seed))) {
       const sd = Math.abs(Math.floor(Number(h.seed))) >>> 0;
@@ -8959,6 +9146,7 @@ function applyFileText(text, fname) {
     if (extraKeys.length) out("// 已保留未知字段：" + extraKeys.join("、"), "sys");
     if (h.note) out("// 备注：" + h.note, "sys");
   }
+  if (backed) out("// 原草稿已备份：需要时可点编辑栏「恢复草稿」找回", "sys");
   gfx.clear();
   chart.reset(state.monitors.map(m => m.name));
   setLive(false);
@@ -10156,15 +10344,19 @@ function importExample(i) {
   const ex = EXAMPLE_BANK[i];
   if (!ex) return;
   const runNow = !!($("exRun") && $("exRun").checked);
+  const targetMode = ex.mode === "data" ? "data" : "image";
+  flushDraft();
+  if (!confirmReplaceDraft(targetMode, ex.code, "载入范例「" + ex.name + "」")) return;
+  const backed = draftBackupSave(targetMode, ex.code, ex.name);
   closeExamplePicker();
-  enterApp(ex.mode === "data" ? "data" : "image", {
+  enterApp(targetMode, {
     code: ex.code,
     vars: Array.isArray(ex.vars) ? ex.vars : [],
     title: ex.name,
     label: ex.name,
     exampleIdx: -1
   });
-  toast("已导入：" + ex.name);
+  toast("已导入：" + ex.name + (backed ? "（原草稿已备份）" : ""));
   if (runNow) setTimeout(() => { if (!state.running) runCode(); }, 420);
 }
 
@@ -10188,6 +10380,7 @@ document.querySelectorAll(".card").forEach(c => {
 });
 
 $("btnHome").onclick = () => {
+  flushDraft();
   stopRun();
   $("app").classList.add("hidden");
   $("home").classList.remove("hidden");
@@ -10225,6 +10418,10 @@ $("btnCsv").onclick = () => exportCSV();
 $("btnPng").onclick = () => exportPNG();
 $("btnUndo").onclick = () => undoEdit();
 $("btnRedo").onclick = () => redoEdit();
+$("btnEdFontDown").onclick = () => edFontStep(-1);
+$("btnEdFontUp").onclick = () => edFontStep(1);
+$("btnEdFontReset").onclick = () => { edFontApply(ED_FONT_DEF, false); };
+$("btnRestoreBackup").onclick = () => restoreDraftBackup();
 
 /* ---------- 输入对话框 ---------- */
 $("askOk").onclick = () => closeAsk(askValue());
@@ -10261,6 +10458,7 @@ function applyBatchVars() {
   }
   $("batchMask").classList.remove("show");
   collectVars();
+  if (n) state.draftDirty = true;
   toast(n ? "已添加 " + n + " 个变量" : "未识别到新变量，请按「名称=初值」格式输入");
 }
 
@@ -10576,6 +10774,8 @@ buildHints();
 TA.value = CODE_IMAGE;
 renderCode();
 edResetHistory();
+edFontApply(edFontRead(), true);   // 恢复上次的代码字号（只作用于编辑器）
+updateBackupButton();
 renderVarFloat();
 document.querySelectorAll("[data-vf]").forEach(initVfPanel);
 setLive(false);
@@ -10641,7 +10841,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && document.querySelector(".out-pane.fullscreen")) toggleFullscreen(false);
 });
 applyCodeHash();
-window.addEventListener("hashchange", () => { const d = decodeCodeHash(); if (d) applyCodeHash(d); });
+window.addEventListener("hashchange", () => { if (decodeCodeHash()) applyCodeHash(); });
 setTimeout(() => { gfx.fit(); }, 100);
 setInterval(() => { saveDraft(false); }, 10000);
 window.addEventListener("pagehide", () => { saveDraft(false); });

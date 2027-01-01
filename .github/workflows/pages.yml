@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # 只发布站点内容（DeerLab/ 下的公开文件），不包含 template.html、测试与文档
+      # 只发布站点内容（DeerLab/ 下的 7 个公开文件），不包含测试、文档与归档
       - name: Prepare site folder
         run: |
           mkdir -p _site

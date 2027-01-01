@@ -13,8 +13,10 @@ const names = fs.readFileSync(path.join(ROOT, '_audit', 'names.txt'), 'utf8').tr
 const runs = fs.readFileSync(path.join(ROOT, '_audit', 'run.txt'), 'utf8').trim().split('\n').map(s => s.trim() === '1');
 
 function consoleText(d) {
-  const s = d.indexOf('<div class="console" id="console">');
-  if (s < 0) return '(无控制台)';
+  /* v3.6.1 给 #console 加了 role / aria-* 属性，开标签不再恰好以 ">" 结尾，这里用正则定位 */
+  const m = d.match(/<div class="console" id="console"[^>]*>/);
+  if (!m) return '(无控制台)';
+  const s = m.index;
   const e = d.indexOf('</section>', s);
   const seg = d.slice(s, e > s ? e : s + 6000);
   return seg.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ')

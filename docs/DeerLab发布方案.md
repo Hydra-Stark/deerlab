@@ -15,7 +15,7 @@
 | `deerlab.html` | 499 KB | 10,538 | 主应用：中文 DSL 编程环境 + 双实验室 + 画布/图表/统计/导入导出 |
 | `范例.html` | 96 KB | 425 | 范例与上手页：5 分钟实验 + 14 个模型范例（内嵌 JSON 数据，无运行引擎） |
 | `使用指南.html` | 139 KB | 1,362 | 13 节用户手册 + 代码语法高亮 |
-| `template.html` | 35 KB | 389 | 构建源模板（含 `/*__STYLE__*/`、`/*__SCRIPT__*/` 占位符），**不需要发布** |
+| ~~`template.html`~~ | — | — | 只有占位符、无对应源文件与构建脚本且已与发布版脱节；2026-12-30 移入 `archive/`，**不再参与维护与发布**（主应用 `deerlab.html` 即唯一源文件） |
 
 ### 1.2 架构要点
 
@@ -115,7 +115,7 @@
 
 2. **中文文件名**：`使用指南.html`、`范例.html` 在 GitHub Pages/Vercel 等主流平台都能正常访问（URL 自动编码），但部分老旧服务器会出问题。**建议**发布时改名为 `guide.html`、`examples.html`，并同步更新以下引用点：`deerlab.html` 864/10110/1170 行，`范例.html` 143/215 行。
 3. **旧版文件**：`biolab-v1.19.html` 不在项目中。决定：找回并收录，或删除 B-1 断链。
-4. **发布内容**：只发布 3 个页面（`deerlab.html` + 范例页 + 指南页），`template.html` 是构建源模板，不要发布。
+4. **发布内容**：只发布 3 个页面（`deerlab.html` + 范例页 + 指南页）；历史上的 `template.html` 已移入 `archive/`（无构建流程，勿用于重建）。
 
 ### 阶段 1 · 修复（按此顺序，每步改完在浏览器验证一次）
 
@@ -223,3 +223,28 @@ git push -u origin main
 
 - 运行时截图与 DOM 转储保存在 `_audit\`（shot-home / shot-image / shot-data / shot-examples / shot-guide .png，dump-*.html），可自行查看，确认无误后可删除该目录。
 - 静态审计脚本 `_audit\audit.js` 与结果 `report.json`、`fn-index.txt` 一并保留，供后续复检。
+
+---
+
+## 后续维护记录：v3.6.1 体验与缺陷修复（2026-12-30）
+
+> 范围说明：本轮**不做手机适配**（≤760px 的手机工作区布局维持现状，后续单独设计）；目标是桌面/平板宽度下「整个应用画面完整」，并提供**仅代码编辑区**的局部字号缩放，不做整页缩放。
+
+| 编号 | 类别 | 修复内容 | 验证方式 |
+|---|---|---|---|
+| D1 | 草稿丢失 | `btnHome` 隐藏界面前先 `flushDraft()`；`saveDraft()` 不再因为 `#app` 隐藏而拒绝保存；`enterApp()` 切换前先 flush 上一模式；删除监控变量 chip、批量添加变量也标脏 | 无头 Edge：编辑→立即返回首页→刷新→恢复成功；删除变量后自动保存数量一致 |
+| D2 | 刷新回退 | 应用 `#code=…` 负载后立刻 `history.replaceState` 消费 URL hash；刷新后走正常草稿恢复 | 带 hash 进入→编辑→保存→刷新→修改仍在，10 秒后草稿不被范例覆盖 |
+| D3 | 覆盖保护 | `importExample()` / `applyFileText()` 覆盖前调用 `confirmReplaceDraft()`；`applyCodeHash()` 静默备份；被覆盖的旧草稿写入 `deerlab.draftbackup.v1`，编辑栏出现「恢复草稿」按钮可一键找回（单级备份） | 对话框取消/确认两路；确认后备份存在且可恢复；hash 覆盖也可恢复 |
+| L1 | 工具栏裁切 | 移除只覆盖 ≤1020px 的旧滚动断点：`761–1250px` 顶栏 `flex-wrap` 自动换行（标题独占一行 + 工具栏可换多行）；`>1250px` 单行完整显示；`≤760px` 行为不变 | 1400/1366/1280/1251/1250/1200/1100/1024/900/820/768：工具栏每个控件均在视口内、`topbar.scrollWidth ≤ innerWidth` |
+| L2 | 面板标题溢出 | 同一中等宽度区间让 `.pane-head`、`.chart-head` 自适应高度并允许换行，所有按钮（含新增字号控件、「恢复草稿」）完整可见 | 数据/图像两模式 + 打开趋势浮窗，检查子元素几何均在标题栏内 |
+| L3 | 指南撑宽 | 《使用指南》35 张未包裹的 `<table>` 全部套入已有的 `.tbl-scroll`（现 41/41），宽表改为容器内部横向滚动，不再撑宽整页；版本 eyebrow 同步 v3.6.1 | 768/820/900/1024 宽度下 `document.scrollWidth === innerWidth`；单元测试断言 41 张表均已包裹 |
+| Z1 | 代码局部放大 | 新增 `--ed-fs / --ed-lh / --gutter-w` CSS 变量与 `edFontApply/edFontStep`；编辑栏 `A− / 13px / A＋` 按钮 + `Ctrl/⌘ + = / − / 0`；范围 11–26px（步进 1px），偏好存 `deerlab.editor.fontsize`。行号栏、行号、高亮层、输入层、缩进辅助线、当前行底色、自动补全定位统一按新行高/新字号计算 | 13→15px：`TA/HL/gutter` 字号一致、行高 22→25px、辅助线与 cur-bg 的 top 随之为 41px；行号栏宽 44→47→51px；刷新恢复 15px；复位 13px；Ctrl+= → 14px、Ctrl+Shift+=（Ctrl + 「+」）→ 15px；全脚本无异常 |
+| A1 | 对比度/字号 | `--ink3` `#a49d8e`（约 2.5:1）→ `#6f695c`（约 5.1:1）；注释/控制台系统行灰字、chip 灰字同步加深；把 `.hint/.axisbar label/.vf-head/.chart-head .s/.keyhint/.quote/.save-state` 等信息性小字提升到 11–12px | 计算对比度；实测关键字号 ≥11px |
+| A2 | 语义/读屏 | 3 个 canvas 加 `role="img"` + 中文 `aria-label`；`#console` 加 `role="log" aria-live="polite"`；`#toast` 加 `role="status" aria-live="polite"`；6 个纯图标按钮与 2 个变量窗关闭按钮补 `aria-label`；新增 `:focus-visible` 可见焦点轮廓 | 无头 Edge 属性断言；现有 34 个可见按钮中纯图标者全部有 aria-label |
+| 工程 | 文档/模板 | `template.html` 移入 `archive/`（gitignore，不在仓库内）；README/方案文档更正说明；`APP_VERSION="3.6.1"` 并新增 `versionNum()` 支持三段式版本比较；三处页面版本标识同步 | 单元测试 43/43 通过 |
+
+**测试**：
+
+- 单元测试：`node tests/run-tests.js` → **PASS 43 / FAIL 0**（原 26 项 + 新增 17 项：草稿落盘/覆盖确认/备份/局部字号/指南表格包裹）。
+- 无头 Edge 交互回归（已固化为 `tests/browser/ux-regression.js`，零第三方依赖）：**PASS 51 / FAIL 0**，覆盖草稿与 hash 两轮刷新、确认取消/接受两路、备份恢复、局部字号缩放/持久化/快捷键/行号栏宽度、768–1400px 数据模式工具栏与面板标题几何、《使用指南》390–1400px 不撑宽、aria 属性、页面零异常；另用临时探针核对了图像模式/趋势浮窗在 768–1400px 的标题栏几何与零异常。
+- 本轮审查截图存于 `_audit\ux-shots\`（`after-1024x768.png`、`after-768x1000.png`、`after-image-*.png` 等，非发布产物）。
